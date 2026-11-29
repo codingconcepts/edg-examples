@@ -21,7 +21,7 @@ up {
 seed {
   populate_users(type: exec_batch, count: num_users, size: batch_size) `{"insert": "users", "documents": [{"_id": {"$oid": "$1"}, "city": "$2", "name": "$3", "address": "$4", "credit_card": "$5"}]}` (
     objectid(),
-    uniform.set(['new york', 'boston', 'washington dc', 'seattle', 'san francisco', 'los angeles', 'chicago', 'detroit', 'minneapolis'],[]),
+    uniform.set(['new york', 'boston', 'washington dc', 'seattle', 'san francisco', 'los angeles', 'chicago', 'detroit', 'minneapolis'], []),
     regex('[a-z]{12}'),
     regex('[A-Z][a-z]{4,12} (St|Ave|Blvd|Rd)'),
     regex('[0-9]{16}')

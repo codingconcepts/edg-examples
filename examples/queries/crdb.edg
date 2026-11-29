@@ -1,0 +1,111 @@
+let rows       = 200000
+let batch_size = 5000
+let categories = 50
+
+# One table, not two. The index_comparison example answers "is an index
+# on a copy of this table faster"; this one answers "what happens to
+# this workload when I add this index to the table it already queries".
+up {
+  create_event `CREATE TABLE IF NOT EXISTS event (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      category INT NOT NULL,
+      bucket INT NULL,
+      payload STRING NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`
+}
+
+seed {
+  populate_event(type: exec_batch, count: rows, size: batch_size) `INSERT INTO event (category, payload)
+    __values__` (
+    gen('number:1,' + string(categories)),
+    gen('sentence:5,10')
+  )
+}
+
+# The schema change the run measures. Two statements, because a real
+# one usually is: build the index, then backfill the column that was
+# added alongside it - in batches, until a batch comes back short.
+#
+# The queries block holds definitions, not work: nothing here runs
+# where it's written. Something names it - a stage's before or after,
+# or a query: call site - and that's where it runs. Where it runs is
+# also what decides whether it's measured: nothing at a boundary is.
+queries {
+  add_index {
+    create(type: exec) `CREATE INDEX IF NOT EXISTS idx_event_category ON event (category)`
+
+    backfill(type: exec, until: affected() < 5000) `UPDATE event
+      SET bucket = category % 10
+      WHERE bucket IS NULL
+      LIMIT 5000`
+
+    refresh(type: exec) `ANALYZE event`
+
+    # A group query isn't only for writes. This one reads, and its
+    # assert stops the run before the stage measures a table the
+    # backfill never finished.
+    check(type: query, assert: pending == 0) `SELECT count(*) AS pending
+      FROM event
+      WHERE bucket IS NULL`
+  }
+
+  # The stage that added the index takes it away again, so a second
+  # run measures the same unindexed table the first one did. One
+  # statement, so no braces: a boundary takes a single as readily as
+  # a group.
+  drop_index(type: exec) `DROP INDEX IF EXISTS idx_event_category`
+
+  # Called from the run block rather than a boundary, so it's measured
+  # like any other lane. Same definition would be unmeasured at a
+  # boundary - what decides that is where it runs.
+  compact {
+    purge(type: exec, until: affected() < 1000) `DELETE FROM event
+      WHERE created_at < now() - INTERVAL '7 days'
+      LIMIT 1000`
+
+    tidy(type: exec) `ANALYZE event`
+  }
+}
+
+# isolate gives each stage its own stats namespace, so the same query
+# measured either side of the hook is two rows rather than one average
+# across the change.
+#
+# settle discards the first 30s of the after stage. CREATE INDEX
+# returns long before the backfill behind it has finished and the new
+# index's pages are cold, so without it the stage spends its opening
+# seconds measuring the change arriving rather than the changed table.
+# The stage runs load for 1m30s and reports the last 1m of it.
+stages(isolate: true) {
+  baseline(workers: 8, duration: 30s, weights: { lookup: 99, housekeeping: 1 })
+  indexed(workers: 8, duration: 30s, before: add_index, settle: 30s, after: drop_index, weights: { lookup: 99, housekeeping: 1 })
+}
+
+run {
+  lookup(type: query) `SELECT id, payload, created_at
+    FROM event
+    WHERE category = $1::INT` (gen('number:1,' + string(categories)))
+
+  # One call site for a whole sequence. Its queries report under its
+  # name - baseline.housekeeping.purge, baseline.housekeeping.tidy -
+  # and the call site itself has no row, so the totals count the work
+  # once.
+  housekeeping(query: compact, helper: true)
+}
+
+deseed {
+  truncate_event(type: exec) `TRUNCATE TABLE event`
+}
+
+down {
+  drop_event(type: exec) `DROP TABLE IF EXISTS event`
+}
+
+expect {
+  no_errors error_rate < 1
+
+  # The index did something worth having, measured over a window the
+  # backfill had already left.
+  index_helps indexed.lookup.p99 < baseline.lookup.p99 / 2
+}

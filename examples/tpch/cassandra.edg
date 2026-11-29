@@ -189,7 +189,7 @@ seed {
     gen('number:0,24'),
     regex('[a-zA-Z]{15,15}'),
     uniform.float(-1000.00, 9000.00, 2),
-    uniform.set(['AUTOMOBILE', 'BUILDING', 'FURNITURE', 'MACHINERY', 'HOUSEHOLD'],[]),
+    uniform.set(['AUTOMOBILE', 'BUILDING', 'FURNITURE', 'MACHINERY', 'HOUSEHOLD'], []),
     regex('[a-zA-Z]{10,40}')
   )
 
@@ -199,10 +199,10 @@ seed {
     VALUES ($1, $2, $3, $4, $5, $6, $7, 0, $8)` (
     iter(),
     gen('number:1,15000'),
-    uniform.set(['O', 'F', 'P'],[]),
+    uniform.set(['O', 'F', 'P'], []),
     uniform.float(1000.00, 401000.00, 2),
     gen('date:1992-01-01,1998-12-31'),
-    uniform.set(['1-URGENT', '2-HIGH', '3-MEDIUM', '4-NOT SPECIFIED', '5-LOW'],[]),
+    uniform.set(['1-URGENT', '2-HIGH', '3-MEDIUM', '4-NOT SPECIFIED', '5-LOW'], []),
     regex('[a-zA-Z]{10,15}'),
     regex('[a-zA-Z]{10,30}')
   )
@@ -221,13 +221,13 @@ seed {
     uniform.float(100.00, 50000.00, 2),
     uniform.float(0.00, 0.10, 2),
     uniform.float(0.00, 0.08, 2),
-    uniform.set(['R', 'A', 'N'],[]),
-    uniform.set(['O', 'F'],[]),
+    uniform.set(['R', 'A', 'N'], []),
+    uniform.set(['O', 'F'], []),
     gen('date:1992-01-01,1998-12-31'),
     gen('date:1992-01-01,1998-12-31'),
     gen('date:1992-01-01,1998-12-31'),
-    uniform.set(['DELIVER IN PERSON', 'COLLECT COD', 'NONE', 'TAKE BACK RETURN'],[]),
-    uniform.set(['REG AIR', 'AIR', 'RAIL', 'SHIP', 'TRUCK', 'MAIL', 'FOB'],[]),
+    uniform.set(['DELIVER IN PERSON', 'COLLECT COD', 'NONE', 'TAKE BACK RETURN'], []),
+    uniform.set(['REG AIR', 'AIR', 'RAIL', 'SHIP', 'TRUCK', 'MAIL', 'FOB'], []),
     regex('[a-zA-Z]{10,20}')
   )
 }

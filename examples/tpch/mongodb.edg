@@ -109,17 +109,17 @@ seed {
     gen('number:0,24'),
     regex('[a-zA-Z]{15,15}'),
     uniform.float(-1000.00, 9000.00, 2),
-    uniform.set(['AUTOMOBILE', 'BUILDING', 'FURNITURE', 'MACHINERY', 'HOUSEHOLD'],[]),
+    uniform.set(['AUTOMOBILE', 'BUILDING', 'FURNITURE', 'MACHINERY', 'HOUSEHOLD'], []),
     regex('[a-zA-Z]{10,40}')
   )
 
   populate_orders(type: exec_batch, count: orders, size: batch_size) `{"insert": "orders", "documents": [{"_id": $1, "o_orderkey": $1, "o_custkey": $2, "o_orderstatus": "$3", "o_totalprice": $4, "o_orderdate": "$5", "o_orderpriority": "$6", "o_clerk": "$7", "o_shippriority": 0, "o_comment": "$8"}]}` (
     iter(),
     gen('number:1,15000'),
-    uniform.set(['O', 'F', 'P'],[]),
+    uniform.set(['O', 'F', 'P'], []),
     uniform.float(1000.00, 401000.00, 2),
     gen('date:1992-01-01,1998-12-31'),
-    uniform.set(['1-URGENT', '2-HIGH', '3-MEDIUM', '4-NOT SPECIFIED', '5-LOW'],[]),
+    uniform.set(['1-URGENT', '2-HIGH', '3-MEDIUM', '4-NOT SPECIFIED', '5-LOW'], []),
     regex('[a-zA-Z]{10,15}'),
     regex('[a-zA-Z]{10,30}')
   )
@@ -133,13 +133,13 @@ seed {
     uniform.float(100.00, 50000.00, 2),
     uniform.float(0.00, 0.10, 2),
     uniform.float(0.00, 0.08, 2),
-    uniform.set(['R', 'A', 'N'],[]),
-    uniform.set(['O', 'F'],[]),
+    uniform.set(['R', 'A', 'N'], []),
+    uniform.set(['O', 'F'], []),
     gen('date:1992-01-01,1998-12-31'),
     gen('date:1992-01-01,1998-12-31'),
     gen('date:1992-01-01,1998-12-31'),
-    uniform.set(['DELIVER IN PERSON', 'COLLECT COD', 'NONE', 'TAKE BACK RETURN'],[]),
-    uniform.set(['REG AIR', 'AIR', 'RAIL', 'SHIP', 'TRUCK', 'MAIL', 'FOB'],[]),
+    uniform.set(['DELIVER IN PERSON', 'COLLECT COD', 'NONE', 'TAKE BACK RETURN'], []),
+    uniform.set(['REG AIR', 'AIR', 'RAIL', 'SHIP', 'TRUCK', 'MAIL', 'FOB'], []),
     regex('[a-zA-Z]{10,20}')
   )
 }
@@ -155,7 +155,7 @@ run {
   q1_pricing_summary(type: query) `{"aggregate": "lineitem", "pipeline": [{"$match": {"l_shipdate": {"$lte": "1998-09-01"}}}, {"$group": {"_id": {"l_returnflag": "$l_returnflag", "l_linestatus": "$l_linestatus"}, "sum_qty": {"$sum": "$l_quantity"}, "sum_base_price": {"$sum": "$l_extendedprice"}, "sum_disc_price": {"$sum": {"$multiply": ["$l_extendedprice", {"$subtract": [1, "$l_discount"]}]}}, "sum_charge": {"$sum": {"$multiply": ["$l_extendedprice", {"$subtract": [1, "$l_discount"]}, {"$add": [1, "$l_tax"]}]}}, "avg_qty": {"$avg": "$l_quantity"}, "avg_price": {"$avg": "$l_extendedprice"}, "avg_disc": {"$avg": "$l_discount"}, "count_order": {"$sum": 1}}}, {"$sort": {"_id.l_returnflag": 1, "_id.l_linestatus": 1}}], "cursor": {}}` (gen('number:60,120'))
 
   q3_shipping_priority(type: query) `{"aggregate": "customer", "pipeline": [{"$match": {"c_mktsegment": "$1"}}, {"$lookup": {"from": "orders", "localField": "c_custkey", "foreignField": "o_custkey", "as": "order_docs"}}, {"$unwind": "$order_docs"}, {"$match": {"order_docs.o_orderdate": {"$lt": "1995-03-15"}}}, {"$lookup": {"from": "lineitem", "localField": "order_docs.o_orderkey", "foreignField": "l_orderkey", "as": "line_docs"}}, {"$unwind": "$line_docs"}, {"$match": {"line_docs.l_shipdate": {"$gt": "1995-03-15"}}}, {"$group": {"_id": {"l_orderkey": "$line_docs.l_orderkey", "o_orderdate": "$order_docs.o_orderdate", "o_shippriority": "$order_docs.o_shippriority"}, "revenue": {"$sum": {"$multiply": ["$line_docs.l_extendedprice", {"$subtract": [1, "$line_docs.l_discount"]}]}}}}, {"$sort": {"revenue": -1, "_id.o_orderdate": 1}}, {"$limit": 10}], "cursor": {}}` (
-    uniform.set(['AUTOMOBILE', 'BUILDING', 'FURNITURE', 'MACHINERY', 'HOUSEHOLD'],[]),
+    uniform.set(['AUTOMOBILE', 'BUILDING', 'FURNITURE', 'MACHINERY', 'HOUSEHOLD'], []),
     gen('number:1,31')
   )
 

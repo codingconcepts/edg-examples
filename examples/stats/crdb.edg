@@ -13,12 +13,12 @@ seed {
   populate_customer(type: exec_batch, count: customers, size: batch_size) `INSERT INTO customer (email, region)
     __values__` (
     gen('email'),
-    set(['us', 'eu', 'ap'],[])
+    set(['us', 'eu', 'ap'], [])
   )
 }
 
 run {
-  read_customer `SELECT id, email FROM customer WHERE region = $1 LIMIT 1` (set(['us', 'eu', 'ap'],[]))
+  read_customer `SELECT id, email FROM customer WHERE region = $1 LIMIT 1` (set(['us', 'eu', 'ap'], []))
 }
 
 stats (rate: 1 / 1s) {

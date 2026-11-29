@@ -54,7 +54,7 @@ seed {
     __values__` (
     id: seq_global('emp_id'),
     name: gen('name'),
-    role: uniform.set(['Engineer', 'IC'],[]),
+    role: uniform.set(['Engineer', 'IC'], []),
     manager_id: uniform.ref('org_level_3').id
   )
 

@@ -34,7 +34,7 @@ seed {
     seq(1, 1),
     ref('fetch_users').id,
     uniform.int(10.0, 500.0),
-    set(['pending', 'shipped', 'delivered', 'cancelled'],[40, 35, 20, 5])
+    set(['pending', 'shipped', 'delivered', 'cancelled'], [40, 35, 20, 5])
   )
 }
 

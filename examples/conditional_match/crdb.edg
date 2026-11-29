@@ -39,7 +39,7 @@ seed {
   populate_customer(type: exec_batch, count: customers, size: batch_size) `INSERT INTO customer (email, market)
     __values__` (
     gen('email'),
-    set(['uk', 'us', 'eu'],[34, 33, 33])
+    set(['uk', 'us', 'eu'], [34, 33, 33])
   )
 
   populate_product(type: exec_batch, count: products, size: batch_size) `INSERT INTO product (name, price)

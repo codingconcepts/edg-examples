@@ -178,7 +178,7 @@ run {
     ON CONFLICT DO NOTHING` (
     ref('fetch_customers').id,
     ref('fetch_products').id,
-    set(['1', '2', '3', '4', '5'],[5, 10, 20, 35, 30]),
+    set(['1', '2', '3', '4', '5'], [5, 10, 20, 35, 30]),
     gen('sentence:8')
   )
 

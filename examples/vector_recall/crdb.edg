@@ -4,7 +4,7 @@ let dims       = 32
 # k must match the LIMIT in the search query below: recall compares
 # the index's top-k against the brute-force top-k, so the two have to
 # ask for the same number of rows.
-let k          = 10
+let k = 10
 
 up {
   create_article `CREATE TABLE IF NOT EXISTS article (
@@ -42,7 +42,9 @@ run {
      ORDER BY embedding <=> $1::VECTOR
      LIMIT 10`
     let q = vector(dims, 5, 0.1)
-    (local('q'))
+    (
+      local('q')
+    )
 }
 
 deseed {

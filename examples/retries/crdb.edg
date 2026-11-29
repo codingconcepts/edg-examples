@@ -47,7 +47,7 @@ run {
   # so the retry is not doomed to collide the way the first one did.
   write_ledger(type: exec, retries: { max: 5, on: [retryable, constraint], backoff: 1ms, cap: 100ms, args: regenerate }) `INSERT INTO ledger (reference, amount)
     VALUES ($1, $2::FLOAT)` (
-    uniq("gen('uuid')"),
+    gen('uuid'),
     gen('number:1,1000')
   )
 

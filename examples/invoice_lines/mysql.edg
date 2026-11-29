@@ -28,7 +28,7 @@ seed {
     )` (
     uuid_v4(),
     uniform.float(100, 10000, 2),
-    distribute_weighted(arg(1),[85, 10, 5], 0.1, 2)
+    distribute_weighted(arg(1), [85, 10, 5], 0.1, 2)
   )
 
   fetch_invoices(type: query) `SELECT id, total FROM invoice`

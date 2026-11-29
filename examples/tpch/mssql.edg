@@ -280,7 +280,7 @@ run {
       AND l.l_shipdate > DATEADD(DAY, CAST(@p2 AS INT), '1995-03-01')
     GROUP BY l.l_orderkey, o.o_orderdate, o.o_shippriority
     ORDER BY revenue DESC, o.o_orderdate` (
-    uniform.set(['AUTOMOBILE', 'BUILDING', 'FURNITURE', 'MACHINERY', 'HOUSEHOLD'],[]),
+    uniform.set(['AUTOMOBILE', 'BUILDING', 'FURNITURE', 'MACHINERY', 'HOUSEHOLD'], []),
     gen('number:1,31')
   )
 

@@ -36,7 +36,7 @@ run {
   insert_event(type: exec)
     `INSERT INTO events (ts, kind, amount) VALUES ($1::TIMESTAMPTZ, $2, $3)` (
       sim_time(),
-      set(['view', 'add_to_cart', 'checkout'],[70, 20, 10]),
+      set(['view', 'add_to_cart', 'checkout'], [70, 20, 10]),
       uniform.float(1.0, 500.0, 2)
     )
 }

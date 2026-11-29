@@ -35,7 +35,7 @@ seed {
     id: seq_global('order_id'),
     customer_id: uniform.seq('customer_id'),
     amount: uniform.float(9.99, 499.99, 2),
-    status: set(['pending', 'shipped', 'delivered'],[])
+    status: set(['pending', 'shipped', 'delivered'], [])
   )
 }
 

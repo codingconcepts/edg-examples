@@ -1,0 +1,99 @@
+{
+  "version": "",
+  "config": "examples/queries/crdb.edg",
+  "started_at": "2026-11-29T09:48:09.019095Z",
+  "duration": "1m39.408s",
+  "targets": [
+    {
+      "name": "default",
+      "queries": [
+        {
+          "name": "baseline.housekeeping.purge",
+          "count": 9,
+          "commits": 0,
+          "rollbacks": 0,
+          "errors": 0,
+          "retries": 0,
+          "p90_ms": 513.443917,
+          "p95_ms": 513.443917,
+          "p99_ms": 513.443917,
+          "rate": 0.3555197285210397
+        },
+        {
+          "name": "baseline.housekeeping.tidy",
+          "count": 9,
+          "commits": 0,
+          "rollbacks": 0,
+          "errors": 0,
+          "retries": 0,
+          "p90_ms": 2996.246959,
+          "p95_ms": 2996.246959,
+          "p99_ms": 2996.246959,
+          "rate": 0.37406103924231243
+        },
+        {
+          "name": "baseline.lookup",
+          "count": 1003,
+          "commits": 0,
+          "rollbacks": 0,
+          "errors": 0,
+          "retries": 0,
+          "p90_ms": 332.948,
+          "p95_ms": 363.014417,
+          "p99_ms": 422.432166,
+          "rate": 33.618267376224985
+        },
+        {
+          "name": "indexed.housekeeping.purge",
+          "count": 44,
+          "commits": 0,
+          "rollbacks": 0,
+          "errors": 0,
+          "retries": 0,
+          "p90_ms": 178.448,
+          "p95_ms": 195.280625,
+          "p99_ms": 216.475208,
+          "rate": 1.5075519250284428
+        },
+        {
+          "name": "indexed.housekeeping.tidy",
+          "count": 46,
+          "commits": 0,
+          "rollbacks": 0,
+          "errors": 0,
+          "retries": 0,
+          "p90_ms": 794.846083,
+          "p95_ms": 1236.165958,
+          "p99_ms": 1443.4735,
+          "rate": 1.5367963844228716
+        },
+        {
+          "name": "indexed.lookup",
+          "count": 4513,
+          "commits": 0,
+          "rollbacks": 0,
+          "errors": 0,
+          "retries": 0,
+          "p90_ms": 67.879208,
+          "p95_ms": 78.214792,
+          "p99_ms": 100.69225,
+          "rate": 150.30219216563228
+        }
+      ],
+      "transactions": [],
+      "downtime": {
+        "total_seconds": 0,
+        "longest_seconds": 0,
+        "outages": 0,
+        "availability_pct": 100
+      },
+      "totals": {
+        "count": 5624,
+        "errors": 0,
+        "retries": 0,
+        "rate": 56.574761752050456
+      },
+      "workers": 8
+    }
+  ]
+}

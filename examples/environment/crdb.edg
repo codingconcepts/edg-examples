@@ -1,7 +1,5 @@
 up {
-  create
-
-  e `CREATE TABLE IF NOT EXISTS e (
+  create_e `CREATE TABLE IF NOT EXISTS e (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       key STRING NOT NULL,
       val STRING NOT NULL

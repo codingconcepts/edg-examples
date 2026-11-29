@@ -18,7 +18,7 @@ up {
 seed {
   populate_events(type: exec_batch, count: timestamp_steps('2024-01-01T00:00:00Z', '2025-01-01T00:00:00Z', '5m'), size: batch_size) `INSERT INTO events (event_type, occurred_at)
     __values__` (
-    set(['click', 'view', 'purchase', 'signup'],[40, 35, 15, 10]),
+    set(['click', 'view', 'purchase', 'signup'], [40, 35, 15, 10]),
     timestamp_step()
   )
 

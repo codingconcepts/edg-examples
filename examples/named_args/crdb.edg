@@ -21,7 +21,7 @@ seed {
     __values__` (
     email: gen('email'),
     region: ref_same('regions').name,
-    city: set(ref_same('regions').cities,[]),
+    city: set(ref_same('regions').cities, []),
     amount: uniform.int(1, 500)
   )
 }
@@ -31,7 +31,7 @@ run {
     VALUES ($1, $2, $3, $4::DECIMAL)` (
     email: gen('email'),
     region: ref_same('regions').name,
-    city: set(ref_same('regions').cities,[]),
+    city: set(ref_same('regions').cities, []),
     amount: uniform.int(1, 500)
   )
 

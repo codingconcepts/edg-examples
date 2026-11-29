@@ -22,8 +22,8 @@ weights {
 run {
   write_log(type: exec) `INSERT INTO events (level, source, message)
     VALUES (?, ?, ?)` (
-    uniform.set(['DEBUG', 'INFO', 'WARN', 'ERROR', 'FATAL'],[10, 50, 25, 12, 3]),
-    uniform.set(['api', 'worker', 'scheduler', 'auth', 'billing'],[]),
+    uniform.set(['DEBUG', 'INFO', 'WARN', 'ERROR', 'FATAL'], [10, 50, 25, 12, 3]),
+    uniform.set(['api', 'worker', 'scheduler', 'auth', 'billing'], []),
     regex('[a-zA-Z0-9 ]{64,256}')
   )
 
@@ -37,7 +37,7 @@ run {
     WHERE level = ?
       AND created_at > DATE_SUB(NOW(), INTERVAL 5 MINUTE)
     ORDER BY created_at DESC
-    LIMIT 20` (uniform.set(['ERROR', 'WARN', 'FATAL'],[60, 30, 10]))
+    LIMIT 20` (uniform.set(['ERROR', 'WARN', 'FATAL'], [60, 30, 10]))
 
   delete_expired(type: exec) `DELETE FROM events
     WHERE created_at < DATE_SUB(NOW(), INTERVAL 10 MINUTE)

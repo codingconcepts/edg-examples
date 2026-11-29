@@ -56,7 +56,7 @@ seed {
   populate_tickets(type: exec_batch, count: 5000, size: batch_size)
     `INSERT INTO tickets (opened_at, category) __values__` (
       opened_at: season('support'),
-      category: set(['billing', 'shipping', 'refund', 'other'],[30, 35, 20, 15])
+      category: set(['billing', 'shipping', 'refund', 'other'], [30, 35, 20, 15])
     )
 }
 

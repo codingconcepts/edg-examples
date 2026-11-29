@@ -10,6 +10,15 @@
 # its background integrations all running against the same database.
 sim(period: '24h', in: '6m', from: '2024-06-03T00:00:00Z')
 
+# A shape's share of the current instant's total. Each run item fires
+# with this probability, so over many iterations the arrivals for a shape
+# trace that shape - while the arrivals for all shapes together trace the
+# composite the limiter is following.
+expr share = signal_at(args[0], int(sim_progress() * 288)) / signal_at('total', int(sim_progress() * 288))
+
+# The buffer value that set the rate, for the row to carry.
+expr load = signal_at(args[0], int(sim_progress() * 288))
+
 # Background integrations, health checks and monitoring. Flat, always on,
 # and the reason the database is never idle.
 signal steady(from: '2024-06-03T00:00:00Z', to: '2024-06-04T00:00:00Z', interval: '5m') {
@@ -19,20 +28,20 @@ signal steady(from: '2024-06-03T00:00:00Z', to: '2024-06-04T00:00:00Z', interval
 # A square window. The nightly ETL runs flat out from 01:00 to 03:00 and
 # not at all outside it.
 signal etl(from: '2024-06-03T00:00:00Z', to: '2024-06-04T00:00:00Z', interval: '5m') {
-  cond ( i / 12.0 >= 1 && i / 12.0 < 3 , 1 , 0 )
+  cond(i / 12.0 >= 1 && i / 12.0 < 3, 1, 0)
 }
 
 # Office hours. A 5% floor with a sine hump from 08:00 to 18:00 peaking
 # at 13:00.
 signal workday(from: '2024-06-03T00:00:00Z', to: '2024-06-04T00:00:00Z', interval: '5m') {
-  cond ( i / 12.0 >= 8 && i / 12.0 < 18 , 0.05 + 0.95 * pow ( sin ( pi * ( i / 12.0 - 8 ) / 10 ) , 2 ) , 0.05 )
+  cond(i / 12.0 >= 8 && i / 12.0 < 18, 0.05 + 0.95 * pow(sin(pi * (i / 12.0 - 8) / 10), 2), 0.05)
 }
 
 # Sharp bursts on the hour, every hour. mod(i, 12) is the position within
 # a simulated hour and cos^8 turns that into a narrow spike sitting on an
 # 8% baseline.
 signal spikes(from: '2024-06-03T00:00:00Z', to: '2024-06-04T00:00:00Z', interval: '5m') {
-  0.08 + 0.92 * pow ( cos ( pi * mod ( i , 12 ) / 12 ) , 8 )
+  0.08 + 0.92 * pow(cos(pi * mod(i, 12) / 12), 8)
 }
 
 # A deterministic shape carrying random noise. A broad hump across the
@@ -41,12 +50,12 @@ signal spikes(from: '2024-06-03T00:00:00Z', to: '2024-06-04T00:00:00Z', interval
 # sit exactly on it. The buffer is drawn once at load time, so the noise
 # is fixed for the run rather than re-rolled on every tick.
 signal jitter(from: '2024-06-03T00:00:00Z', to: '2024-06-04T00:00:00Z', interval: '5m') {
-  ( 0.2 + 0.6 * pow ( sin ( pi * i / 288 ) , 2 ) ) * empirical.float ( [ 0.8 , 1.0 , 1.0 , 1.25 ] , 3 )
+  (0.2 + 0.6 * pow(sin(pi * i / 288), 2)) * empirical.float([0.8, 1.0, 1.0, 1.25], 3)
 }
 
 # A quadratic wind-down across the last two hours of the day.
 signal decay(from: '2024-06-03T00:00:00Z', to: '2024-06-04T00:00:00Z', interval: '5m') {
-  cond ( i / 12.0 >= 22 , pow ( ( 24 - i / 12.0 ) / 2 , 2 ) , 0 )
+  cond(i / 12.0 >= 22, pow((24 - i / 12.0) / 2, 2), 0)
 }
 
 # The rate the database actually sees: every shape, summed. A signal can
@@ -55,17 +64,8 @@ signal decay(from: '2024-06-03T00:00:00Z', to: '2024-06-04T00:00:00Z', interval:
 # the limiter; the individual shapes decide how the arrivals are shared
 # out between them.
 signal total(from: '2024-06-03T00:00:00Z', to: '2024-06-04T00:00:00Z', interval: '5m') {
-  signal_at ( 'steady' , i ) + signal_at ( 'etl' , i ) + signal_at ( 'workday' , i ) + signal_at ( 'spikes' , i ) + signal_at ( 'jitter' , i ) + signal_at ( 'decay' , i )
+  signal_at('steady', i) + signal_at('etl', i) + signal_at('workday', i) + signal_at('spikes', i) + signal_at('jitter', i) + signal_at('decay', i)
 }
-
-# A shape's share of the current instant's total. Each run item fires
-# with this probability, so over many iterations the arrivals for a shape
-# trace that shape - while the arrivals for all shapes together trace the
-# composite the limiter is following.
-expr share = signal_at(args[0], int(sim_progress() * 288)) / signal_at('total', int(sim_progress() * 288))
-
-# The buffer value that set the rate, for the row to carry.
-expr load = signal_at(args[0], int(sim_progress() * 288))
 
 up {
   create_events `CREATE TABLE IF NOT EXISTS events (

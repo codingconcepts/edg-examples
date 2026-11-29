@@ -48,8 +48,8 @@ up {
 seed {
   seed_jobs(type: exec_batch, count: jobs, size: batch_size) `INSERT INTO job (kind, payload)
     __values__` (
-    set(['email', 'report', 'sync', 'cleanup', 'notify'],[30, 20, 25, 10, 15]),
-    json_obj('priority', set(['low', 'medium', 'high'],[50, 35, 15]), 'retryable', true)
+    set(['email', 'report', 'sync', 'cleanup', 'notify'], [30, 20, 25, 10, 15]),
+    json_obj('priority', set(['low', 'medium', 'high'], [50, 35, 15]), 'retryable', true)
   )
 }
 

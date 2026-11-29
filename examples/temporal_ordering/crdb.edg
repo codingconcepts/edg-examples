@@ -28,7 +28,7 @@ seed {
   populate_shipments(type: exec_batch, count: 500, size: batch_size) `INSERT INTO shipments (order_id, carrier, shipped_at)
     __values__` (
     ref_same('populate_orders').id,
-    set(['fedex', 'ups', 'dhl', 'usps'],[30, 30, 20, 20]),
+    set(['fedex', 'ups', 'dhl', 'usps'], [30, 30, 20, 20]),
     after(ref_same('populate_orders').created_at, '2h', '72h')
   )
 }

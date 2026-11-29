@@ -33,7 +33,7 @@ seed {
     seq_global('order_id'),
     uniform.seq('customer_id'),
     uniform.float(9.99, 499.99, 2),
-    set(['pending', 'shipped', 'delivered'],[])
+    set(['pending', 'shipped', 'delivered'], [])
   )
 }
 

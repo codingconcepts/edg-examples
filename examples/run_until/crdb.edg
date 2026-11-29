@@ -2,6 +2,12 @@ let events      = 500000
 let batch_size  = 10000
 let purge_batch = 5000
 
+# Relative to now, not fixed dates: hard-coded bounds age past the
+# purge's 30-day window and leave nothing to purge. 60 days back puts
+# half the rows outside it.
+let window_start = date_offset('-1440h')
+let window_end   = date_offset('0s')
+
 up {
   create_event `CREATE TABLE IF NOT EXISTS event (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -13,12 +19,11 @@ up {
     ON event (created_at)`
 }
 
-# Half the rows land outside the retention window, so the purge has
-# roughly 250k rows to clear at 5k a batch - about 50 iterations.
+# 250k rows to clear at 5k a batch - about 50 iterations.
 seed {
   populate_event(type: exec_batch, count: events, size: batch_size) `INSERT INTO event (created_at, payload)
     __values__` (
-    gen('timestamp:2025-01-01T00:00:00Z,2026-11-25T00:00:00Z'),
+    timestamp(window_start, window_end),
     gen('sentence:12')
   )
 }

@@ -71,7 +71,7 @@ seed {
   populate_users(type: exec_batch, count: num_users, size: 50) `INSERT INTO edg.users (id, city, name, address, credit_card)
     VALUES ($1, $2, $3, $4, $5)` (
     gen('uuid'),
-    uniform.set(['new york', 'boston', 'washington dc', 'seattle', 'san francisco', 'los angeles', 'chicago', 'detroit', 'minneapolis'],[]),
+    uniform.set(['new york', 'boston', 'washington dc', 'seattle', 'san francisco', 'los angeles', 'chicago', 'detroit', 'minneapolis'], []),
     regex('[a-z]{12}'),
     regex('[A-Z][a-z]{4,12} (St|Ave|Blvd|Rd)'),
     regex('[0-9]{16}')

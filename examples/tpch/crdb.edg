@@ -278,7 +278,7 @@ run {
     GROUP BY l.l_orderkey, o.o_orderdate, o.o_shippriority
     ORDER BY revenue DESC, o.o_orderdate
     LIMIT 10` (
-    uniform.set(['AUTOMOBILE', 'BUILDING', 'FURNITURE', 'MACHINERY', 'HOUSEHOLD'],[]),
+    uniform.set(['AUTOMOBILE', 'BUILDING', 'FURNITURE', 'MACHINERY', 'HOUSEHOLD'], []),
     gen('number:1,31')
   )
 

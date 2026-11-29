@@ -34,7 +34,7 @@ seed {
     seq(1, 1),
     ref('fetch_users').id,
     uniform.float(10.00, 500.00, 2),
-    set(['pending', 'shipped', 'delivered', 'cancelled'],[40, 35, 20, 5])
+    set(['pending', 'shipped', 'delivered', 'cancelled'], [40, 35, 20, 5])
   )
 }
 
@@ -65,7 +65,7 @@ run {
     gen('number:100000,999999'),
     uniform.int(1, user_count),
     uniform.float(10.00, 500.00, 2),
-    set(['pending', 'shipped', 'delivered', 'cancelled'],[40, 35, 20, 5])
+    set(['pending', 'shipped', 'delivered', 'cancelled'], [40, 35, 20, 5])
   )
 }
 
