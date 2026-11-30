@@ -1,0 +1,112 @@
+# A Postgres primary and a streaming standby, for measuring the gap
+# between a write landing on one and becoming readable on the other.
+#
+#   primary  localhost:5432
+#   replica  localhost:5433  (read-only hot standby)
+#
+# The replica clones the primary with pg_basebackup on first boot, then
+# follows it over a replication slot.
+services:
+
+  postgres-primary:
+    image: postgres:18.4-alpine3.23
+    hostname: postgres-primary
+    container_name: postgres-primary
+    ports:
+      - 5432:5432
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: defaultdb
+      PGDATA: /var/lib/postgresql/data
+    # hba_file points outside PGDATA because the stock pg_hba.conf has no
+    # entry for replication connections from another host, and the
+    # entrypoint's POSTGRES_HOST_AUTH_METHOD only writes `host all all`
+    # - which does not match the `replication` pseudo-database.
+    command:
+      - postgres
+      - -c
+      - hba_file=/etc/postgresql/pg_hba.conf
+      - -c
+      - wal_level=replica
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
+      - -c
+      - wal_keep_size=512MB
+      - -c
+      - hot_standby=on
+    configs:
+      - source: pg_hba
+        target: /etc/postgresql/pg_hba.conf
+    volumes:
+      - pg_primary:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root -d defaultdb"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks:
+      - app-network
+
+  postgres-replica:
+    image: postgres:18.4-alpine3.23
+    hostname: postgres-replica
+    container_name: postgres-replica
+    ports:
+      - 5433:5432
+    environment:
+      PGDATA: /var/lib/postgresql/data
+      PGPASSWORD: password
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+    # Default entrypoint would initdb a fresh, empty cluster. A standby
+    # is a copy, so take one and start in recovery instead. -R writes
+    # standby.signal and primary_conninfo; -C -S creates the slot on the
+    # primary so it keeps WAL the replica has not consumed yet.
+    user: postgres
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        mkdir -p "$$PGDATA"
+        if [ ! -s "$$PGDATA/PG_VERSION" ]; then
+          rm -rf "$$PGDATA"/*
+          pg_basebackup \
+            --host=postgres-primary --port=5432 --username=root \
+            --pgdata="$$PGDATA" --format=plain --wal-method=stream \
+            --write-recovery-conf --create-slot --slot=replica1 \
+            --checkpoint=fast --progress
+          chmod 0700 "$$PGDATA"
+        fi
+        exec postgres -c hba_file=/etc/postgresql/pg_hba.conf -c hot_standby=on
+    configs:
+      - source: pg_hba
+        target: /etc/postgresql/pg_hba.conf
+    volumes:
+      - pg_replica:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root -d defaultdb"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks:
+      - app-network
+
+configs:
+  pg_hba:
+    content: |
+      local   all          all                trust
+      host    all          all   all          trust
+      host    replication  all   all          trust
+
+volumes:
+  pg_primary:
+  pg_replica:
+
+networks:
+  app-network:
+    driver: bridge

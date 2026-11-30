@@ -136,6 +136,7 @@ edg all \
 | [Observability](examples/observability/) | Prometheus metrics and Grafana dashboard |
 | [Output](examples/output/) | `stage` output formats (SQL, JSON, CSV, Parquet, stdout) |
 | [Redis](examples/redis/) | Redis commands, hashes, and cursored SCAN reads |
+| [Replication Lag](examples/replication_lag/) | Read-your-write probe: write to one database, poll another until the row appears |
 | [Serve](examples/serve/) | Job server with HTTP API |
 | [SQLite](examples/sqlite/) | Embedded SQLite, including single-writer concurrency settings |
 | [Sync](examples/sync/) | Dual-write consistency testing across databases |

@@ -1,0 +1,78 @@
+# Read-your-write lag: write to one database, poll another until the
+# row shows up, record how long that took.
+#
+# Both targets here are CockroachDB. Point them at a primary and a
+# follower, two regions of one cluster, or either side of a CDC
+# pipeline - the probe measures the gap, whatever is closing it.
+target primary(url: env('PRIMARY_URL'))
+target replica(url: env('REPLICA_URL'))
+
+# Named on both sides. A pipeline's up runs once, not once per target,
+# so a statement that names no target would build the table on primary
+# and leave replica without one.
+up {
+  create_probe_primary(target: primary) `CREATE TABLE IF NOT EXISTS ryw_probe (
+      id UUID PRIMARY KEY,
+      written_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`
+
+  create_probe_replica(target: replica) `CREATE TABLE IF NOT EXISTS ryw_probe (
+      id UUID PRIMARY KEY,
+      written_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`
+}
+
+queries {
+  ryw {
+    # RETURNING matters: ref_same reads a dataset registered from
+    # returned rows, so an exec would leave poll with no key to look
+    # for.
+    write(target: primary, type: query) `INSERT INTO ryw_probe (id)
+      VALUES ($1) RETURNING id` (uuid_v4())
+
+    # Repeats against the replica until the row appears. wait paces the
+    # loop - without one it spins as fast as the replica answers, which
+    # is load on the thing being measured - and is also the resolution
+    # floor, so reported lag is never better than 5ms.
+    #
+    # until_timeout is what makes the measurement honest. Without it a
+    # row that never replicates would hold the lane for the rest of the
+    # stage, and nothing would tell a slow success from a miss. With it
+    # the give-up lands in ERRORS and the percentiles cover only the
+    # polls that found something.
+    # elapsed('write') is measured from where the write finished, not
+    # from where the group started, so the primary's own commit latency
+    # stays out of the replica's figure.
+    poll(target: replica, type: query, until: affected() > 0,
+         until_timeout: 5s, wait: 5ms,
+         post_print: { key: 'lag_ms', value: elapsed('write') }) `SELECT id
+      FROM ryw_probe WHERE id = $1` (ref_same('write').id)
+  }
+
+  # The probe writes a row per iteration and nothing reads them twice.
+  prune {
+    sweep(target: primary, type: exec, until: affected() < 1000) `DELETE FROM ryw_probe
+      WHERE written_at < now() - INTERVAL '5 minutes' LIMIT 1000`
+  }
+}
+
+run {
+  lag(query: ryw)
+
+  gc(query: prune, helper: true, wait: 30s)
+}
+
+stages {
+  steady(duration: 1m) {
+    probe(workers: 4, qps: 20, weights: { lag: 100 })
+    housekeeping(workers: 1, weights: { gc: 100 })
+  }
+}
+
+# A keyed print reports under the query that printed it, so the gate
+# reads the lag rather than how long one poll took - probe.lag.poll.p99
+# would be the latter. The lane prefix is there because the stage has
+# groups.
+expect {
+  replica_keeps_up  probe.lag.poll.lag_ms.p99 < 500
+}

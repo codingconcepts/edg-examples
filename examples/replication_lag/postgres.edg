@@ -1,0 +1,201 @@
+# Read-your-write lag against a Postgres primary and its streaming
+# standby, measured at three write volumes.
+#
+# A probe alone measures almost nothing: an idle standby on loopback is
+# caught up before the first poll lands, so the figure that comes back
+# is one SELECT round trip. Lag is a function of how much WAL the
+# standby has to replay, so the load is the experiment. Three stages
+# hold the probe steady and change only the write volume underneath it.
+target primary(url: env('PRIMARY_URL'))
+target replica(url: env('REPLICA_URL'))
+
+# Only the primary. A hot standby is read-only, so the DDL that works on
+# both CockroachDB nodes is an error here - the tables arrive on the
+# replica the same way every other write does, through the WAL.
+up {
+  create_probe(target: primary) `CREATE TABLE IF NOT EXISTS ryw_probe (
+      id UUID PRIMARY KEY,
+      written_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`
+
+  # The load's table, kept apart from the probe's so the two never
+  # contend for the same pages.
+  create_filler(target: primary) `CREATE TABLE IF NOT EXISTS wal_filler (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      k1 UUID NOT NULL,
+      k2 UUID NOT NULL,
+      k3 UUID NOT NULL,
+      payload TEXT NOT NULL,
+      written_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`
+
+  # The three indexes are the point, not decoration. A standby replays
+  # WAL with a single process, and what costs it is pages touched
+  # rather than bytes shipped: every insert here dirties four B-trees at
+  # random offsets. Without them this machine replays ~100 MB/s and the
+  # load stage would have to write gigabytes to make the standby
+  # stumble; with them the same lag shows up at about a seventh of the
+  # volume. An indexed table is also the realistic case.
+  index_filler_k1(target: primary) `CREATE INDEX IF NOT EXISTS wal_filler_k1 ON wal_filler (k1)`
+
+  index_filler_k2(target: primary) `CREATE INDEX IF NOT EXISTS wal_filler_k2 ON wal_filler (k2)`
+
+  index_filler_k3(target: primary) `CREATE INDEX IF NOT EXISTS wal_filler_k3 ON wal_filler (k3)`
+}
+
+queries {
+  # up runs before the tables have replicated, so the first polls would
+  # fail on a missing relation rather than on a missing row. Run this
+  # once at the stage boundary to wait them over.
+  await_replica {
+    wait_tables(target: replica, type: query, until: affected() > 1, until_timeout: 30s, wait: 200ms) `SELECT 1
+      FROM pg_tables WHERE tablename IN ('ryw_probe', 'wal_filler')`
+  }
+
+  ryw {
+    # RETURNING matters: ref_same reads a dataset registered from
+    # returned rows, so an exec would leave poll with no key to look
+    # for.
+    write(target: primary, type: query) `INSERT INTO ryw_probe (id)
+      VALUES ($1) RETURNING id` (uuid_v4())
+
+    # Repeats against the replica until the row appears. wait paces the
+    # loop - without one it spins as fast as the replica answers, which
+    # is load on the thing being measured - and is also the resolution
+    # floor, so reported lag is never better than 5ms.
+    #
+    # until_timeout is what makes the measurement honest. Without it a
+    # row that never replicates would hold the lane for the rest of the
+    # stage, and nothing would tell a slow success from a miss. With it
+    # the give-up lands in ERRORS and the percentiles cover only the
+    # polls that found something.
+    poll(target: replica, type: query, until: affected() > 0, until_timeout: 30s, wait: 5ms) `SELECT id
+      FROM ryw_probe WHERE id = $1` (ref_same('write').id)
+
+    # The lag is recorded here rather than on poll, and the difference
+    # matters as soon as the lag is bigger than one poll interval.
+    #
+    # A print on poll fires on every pass of its until loop, not once
+    # when the row finally turns up, so a write that took 300ms to
+    # arrive contributes ~60 samples spread over 0-300ms instead of one
+    # sample of 300. The mean then reads about half the real lag, and
+    # the slowest writes - the ones that produce the most samples -
+    # drown out the rest of the distribution. Measured here, one write
+    # contributes exactly one observation.
+    #
+    # print rather than post_print: print evaluates before the
+    # statement runs, so the SELECT's own round trip stays out of the
+    # number. elapsed('write') runs from where the write finished, not
+    # from where the group started, which keeps the primary's commit
+    # latency out of the replica's figure too.
+    # agg sets what the display shows. A mean hides the case you care
+    # about, and it's the p99 the expect block gates on, so the table
+    # reports the same figure the gates read rather than making you
+    # infer one from the other. count comes along because a falling
+    # sample count is how a saturated stage announces itself: the lane
+    # is blocked waiting, not sampling faster.
+    record(target: replica, type: query, print: { key: 'lag_ms', value: elapsed('write'), agg: 'p99=' + string(int(p99)) + 'ms p95=' + string(int(p95)) + 'ms max=' + string(int(max)) + 'ms n=' + string(int(count)) }) `SELECT 1`
+  }
+
+  # The load. 200 rows a statement, measured at ~146KB of WAL once the
+  # four index entries a row are counted, so a lane's rate is about
+  # 146KB x its qps a second.
+  #
+  # The random UUIDs are what make it expensive: they scatter the index
+  # entries rather than appending to one hot page, so the standby's
+  # replay has to fetch and dirty a different page almost every time.
+  # That, not the network, is what a streaming standby falls behind on.
+  fill(target: primary, type: exec) `INSERT INTO wal_filler (k1, k2, k3, payload)
+    SELECT gen_random_uuid(), gen_random_uuid(), gen_random_uuid(),
+           repeat(md5(random()::text), 8)
+    FROM generate_series(1, 200)`
+
+  # Only the probe's table is swept during the run. The filler's rows
+  # are dropped wholesale at the end instead: deleting a gigabyte
+  # mid-run would be a second write load on top of the one the stages
+  # are trying to vary, and would show up in the measurement as if the
+  # load had caused it.
+  prune {
+    sweep_probe(target: primary, type: exec, until: affected() < 1000) `DELETE FROM ryw_probe
+      WHERE id IN (
+        SELECT id FROM ryw_probe
+        WHERE written_at < now() - INTERVAL '1 minute'
+        LIMIT 1000
+      )`
+  }
+}
+
+# isolate gives each stage its own stats namespace, so the three lag
+# figures stay apart instead of merging into one row. Without it the
+# whole point of the run - that the number moves with the load - would
+# average itself away.
+#
+# The probe lane is identical in all three. Only the load changes, so
+# the difference between the rows is the load's doing and nothing else.
+stages(isolate: true) {
+  # No load at all: the floor. Whatever this reports is round trip
+  # rather than replication, and it's the baseline the other two are
+  # read against. The settle is the same 5s the other two get, so all
+  # three measure a warm database over an equal window.
+  idle(duration: 30s, settle: 5s, before: await_replica) {
+    probe(workers: 4, qps: 20, weights: { lag: 100 })
+    housekeeping(workers: 1, weights: { gc: 100 })
+  }
+
+  # Each fill statement is ~146KB of WAL, so a writer lane's rate is
+  # roughly 146KB x its qps. 80 qps is ~12 MB/s.
+  light(duration: 30s, settle: 5s) {
+    probe(workers: 4, qps: 20, weights: { lag: 100 })
+    writers(workers: 8, qps: 80, weights: { load: 100 })
+    housekeeping(workers: 1, weights: { gc: 100 })
+  }
+
+  # ~22 MB/s, a little over what this standby sustains. Lag is not
+  # linear in write volume: under the ceiling the replica keeps up and
+  # the figure sits on the poll interval, over it the backlog grows for
+  # as long as the stage lasts. This stage is placed just past the edge
+  # so the climb is visible and still finishes inside until_timeout -
+  # push it much further and every iteration times out, at which point
+  # the run measures its own patience rather than the lag.
+  heavy(duration: 30s, settle: 5s) {
+    probe(workers: 4, qps: 20, weights: { lag: 100 })
+    writers(workers: 16, qps: 120, weights: { load: 100 })
+    housekeeping(workers: 1, weights: { gc: 100 })
+  }
+}
+
+run {
+  lag(query: ryw) # Both of these are helpers. A helper runs only where a stage's
+
+  # weights name it, which is what lets the idle stage leave the load
+  # out altogether rather than having to weight it to zero.
+  load(query: fill, helper: true)
+
+  gc(query: prune, helper: true, wait: 15s)
+}
+
+# The filler rows are dropped wholesale rather than swept during the
+# run. At the heavy stage's rate the table is a gigabyte or so by the
+# end, and a run left to repeat would start from whatever the last one
+# left behind.
+down {
+  drop_filler(target: primary, type: exec) `DROP TABLE IF EXISTS wal_filler`
+
+  drop_probe(target: primary, type: exec) `DROP TABLE IF EXISTS ryw_probe`
+}
+
+# An isolated stage prefixes every row it reports, so the metric is
+# stage.lane.call_site.query.key - the keyed print reports under the
+# query that printed it, and heavy.probe.lag.record.p99 without the key
+# would be how long the recording SELECT took rather than the lag it
+# carried.
+#
+# The gates describe the shape rather than pinning numbers a different
+# machine would miss. The first two say the standby keeps up below its
+# replay ceiling; the third says the order is the right way round, which
+# is the claim the run exists to make.
+expect {
+  idle_is_the_floor idle.probe.lag.record.lag_ms.p99 < 100
+  light_keeps_up light.probe.lag.record.lag_ms.p99 < 1000
+  volume_drives_lag heavy.probe.lag.record.lag_ms.p99 > light.probe.lag.record.lag_ms.p99
+}
