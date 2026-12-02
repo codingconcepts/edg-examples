@@ -33,7 +33,7 @@ seed {
 }
 
 deseed {
-  truncate_customer(type: exec) `TRUNCATE TABLE customer`
+  truncate_customer `TRUNCATE TABLE customer`
 }
 
 down {

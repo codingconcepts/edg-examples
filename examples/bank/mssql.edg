@@ -27,7 +27,7 @@ seed {
     FROM customer c
     ORDER BY c.id
     OFFSET $1 * $3 ROWS FETCH NEXT $3 ROWS ONLY` (
-    batch(customers / batch_size),
+    batch(ceil(customers / batch_size)),
     initial_balance,
     batch_size
   )
@@ -65,15 +65,15 @@ run {
 }
 
 deseed {
-  delete_account(type: exec) `DELETE FROM account`
+  delete_account `DELETE FROM account`
 
-  delete_customer(type: exec) `DELETE FROM customer`
+  delete_customer `DELETE FROM customer`
 }
 
 down {
-  drop_account(type: exec) `DROP TABLE IF EXISTS account`
+  drop_account `DROP TABLE IF EXISTS account`
 
-  drop_customer(type: exec) `DROP TABLE IF EXISTS customer`
+  drop_customer `DROP TABLE IF EXISTS customer`
 }
 
 expect {

@@ -77,17 +77,17 @@ run {
 }
 
 deseed {
-  truncate_place(type: exec) `TRUNCATE TABLE place`
+  truncate_place `TRUNCATE TABLE place`
 
-  truncate_sku(type: exec) `TRUNCATE TABLE sku`
+  truncate_sku `TRUNCATE TABLE sku`
 
-  truncate_real_city(type: exec) `TRUNCATE TABLE real_city`
+  truncate_real_city `TRUNCATE TABLE real_city`
 }
 
 down {
-  drop_place(type: exec) `DROP TABLE IF EXISTS place`
+  drop_place `DROP TABLE IF EXISTS place`
 
-  drop_sku(type: exec) `DROP TABLE IF EXISTS sku`
+  drop_sku `DROP TABLE IF EXISTS sku`
 
-  drop_real_city(type: exec) `DROP TABLE IF EXISTS real_city`
+  drop_real_city `DROP TABLE IF EXISTS real_city`
 }

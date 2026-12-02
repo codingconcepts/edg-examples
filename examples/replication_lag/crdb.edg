@@ -43,9 +43,7 @@ queries {
     # elapsed('write') is measured from where the write finished, not
     # from where the group started, so the primary's own commit latency
     # stays out of the replica's figure.
-    poll(target: replica, type: query, until: affected() > 0,
-         until_timeout: 5s, wait: 5ms,
-         post_print: { key: 'lag_ms', value: elapsed('write') }) `SELECT id
+    poll(target: replica, type: query, until: affected() > 0, until_timeout: 5s, wait: 5ms, post_print: { key: 'lag_ms', value: elapsed('write') }) `SELECT id
       FROM ryw_probe WHERE id = $1` (ref_same('write').id)
   }
 
@@ -56,12 +54,6 @@ queries {
   }
 }
 
-run {
-  lag(query: ryw)
-
-  gc(query: prune, helper: true, wait: 30s)
-}
-
 stages {
   steady(duration: 1m) {
     probe(workers: 4, qps: 20, weights: { lag: 100 })
@@ -69,10 +61,16 @@ stages {
   }
 }
 
+run {
+  lag(query: ryw)
+
+  gc(query: prune, helper: true, wait: 30s)
+}
+
 # A keyed print reports under the query that printed it, so the gate
 # reads the lag rather than how long one poll took - probe.lag.poll.p99
 # would be the latter. The lane prefix is there because the stage has
 # groups.
 expect {
-  replica_keeps_up  probe.lag.poll.lag_ms.p99 < 500
+  replica_keeps_up probe.lag.poll.lag_ms.p99 < 500
 }

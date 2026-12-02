@@ -2,15 +2,15 @@ let customers       = 10000
 let initial_balance = 10000
 
 up {
-  create_keyspace(type: exec) `CREATE KEYSPACE IF NOT EXISTS edg
+  create_keyspace `CREATE KEYSPACE IF NOT EXISTS edg
     WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}`
 
-  create_customer(type: exec) `CREATE TABLE IF NOT EXISTS edg.customer (
+  create_customer `CREATE TABLE IF NOT EXISTS edg.customer (
       id UUID PRIMARY KEY,
       email TEXT
     )`
 
-  create_account(type: exec) `CREATE TABLE IF NOT EXISTS edg.account (
+  create_account `CREATE TABLE IF NOT EXISTS edg.account (
       id UUID PRIMARY KEY,
       customer_id UUID,
       balance DOUBLE
@@ -61,15 +61,15 @@ run {
 }
 
 deseed {
-  truncate_account(type: exec) `TRUNCATE edg.account`
+  truncate_account `TRUNCATE edg.account`
 
-  truncate_customer(type: exec) `TRUNCATE edg.customer`
+  truncate_customer `TRUNCATE edg.customer`
 }
 
 down {
-  drop_account(type: exec) `DROP TABLE IF EXISTS edg.account`
+  drop_account `DROP TABLE IF EXISTS edg.account`
 
-  drop_customer(type: exec) `DROP TABLE IF EXISTS edg.customer`
+  drop_customer `DROP TABLE IF EXISTS edg.customer`
 
-  drop_keyspace(type: exec) `DROP KEYSPACE IF EXISTS edg`
+  drop_keyspace `DROP KEYSPACE IF EXISTS edg`
 }

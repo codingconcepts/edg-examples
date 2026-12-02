@@ -53,9 +53,9 @@ seed {
 }
 
 deseed {
-  truncate_employees(type: exec) `TRUNCATE TABLE employees CASCADE`
+  truncate_employees `TRUNCATE TABLE employees CASCADE`
 }
 
 down {
-  drop_employees(type: exec) `DROP TABLE IF EXISTS employees`
+  drop_employees `DROP TABLE IF EXISTS employees`
 }

@@ -28,21 +28,21 @@ seed {
     __values__` (uniq_across('emails', "gen('email')"))
 
   populate_codes(type: exec_batch, count: codes, size: codes) `INSERT INTO codes (code)
-    __values__` (uniq(regex('[A-Z]{4}')))
+    __values__` (uniq("regex('[A-Z]{4}')"))
 }
 
 deseed {
-  truncate_users(type: exec) `TRUNCATE TABLE users CASCADE`
+  truncate_users `TRUNCATE TABLE users CASCADE`
 
-  truncate_admins(type: exec) `TRUNCATE TABLE admins CASCADE`
+  truncate_admins `TRUNCATE TABLE admins CASCADE`
 
-  truncate_codes(type: exec) `TRUNCATE TABLE codes CASCADE`
+  truncate_codes `TRUNCATE TABLE codes CASCADE`
 }
 
 down {
-  drop_codes(type: exec) `DROP TABLE IF EXISTS codes`
+  drop_codes `DROP TABLE IF EXISTS codes`
 
-  drop_admins(type: exec) `DROP TABLE IF EXISTS admins`
+  drop_admins `DROP TABLE IF EXISTS admins`
 
-  drop_users(type: exec) `DROP TABLE IF EXISTS users`
+  drop_users `DROP TABLE IF EXISTS users`
 }

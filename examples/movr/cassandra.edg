@@ -5,10 +5,10 @@ let num_promo_codes = int(coalesce(env_nil('NUM_PROMO_CODES'), 10))
 let batch_size      = int(coalesce(env_nil('BATCH_SIZE'), 100))
 
 up {
-  create_keyspace(type: exec) `CREATE KEYSPACE IF NOT EXISTS edg
+  create_keyspace `CREATE KEYSPACE IF NOT EXISTS edg
     WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}`
 
-  create_users(type: exec) `CREATE TABLE IF NOT EXISTS edg.users (
+  create_users `CREATE TABLE IF NOT EXISTS edg.users (
       city TEXT,
       id UUID,
       name TEXT,
@@ -17,7 +17,7 @@ up {
       PRIMARY KEY ((city), id)
     )`
 
-  create_vehicles(type: exec) `CREATE TABLE IF NOT EXISTS edg.vehicles (
+  create_vehicles `CREATE TABLE IF NOT EXISTS edg.vehicles (
       city TEXT,
       id UUID,
       owner_id UUID,
@@ -27,7 +27,7 @@ up {
       PRIMARY KEY ((city), id)
     )`
 
-  create_rides(type: exec) `CREATE TABLE IF NOT EXISTS edg.rides (
+  create_rides `CREATE TABLE IF NOT EXISTS edg.rides (
       city TEXT,
       id UUID,
       vehicle_city TEXT,
@@ -41,7 +41,7 @@ up {
       PRIMARY KEY ((city), id)
     )`
 
-  create_vehicle_location_histories(type: exec) `CREATE TABLE IF NOT EXISTS edg.vehicle_location_histories (
+  create_vehicle_location_histories `CREATE TABLE IF NOT EXISTS edg.vehicle_location_histories (
       city TEXT,
       ride_id UUID,
       ts TIMESTAMP,
@@ -50,14 +50,14 @@ up {
       PRIMARY KEY ((city), ride_id, ts)
     )`
 
-  create_promo_codes(type: exec) `CREATE TABLE IF NOT EXISTS edg.promo_codes (
+  create_promo_codes `CREATE TABLE IF NOT EXISTS edg.promo_codes (
       code TEXT PRIMARY KEY,
       description TEXT,
       creation_time TIMESTAMP,
       expiration_time TIMESTAMP
     )`
 
-  create_user_promo_codes(type: exec) `CREATE TABLE IF NOT EXISTS edg.user_promo_codes (
+  create_user_promo_codes `CREATE TABLE IF NOT EXISTS edg.user_promo_codes (
       city TEXT,
       user_id UUID,
       code TEXT,
@@ -185,33 +185,33 @@ run {
 }
 
 deseed {
-  truncate_user_promo_codes(type: exec) `TRUNCATE edg.user_promo_codes`
+  truncate_user_promo_codes `TRUNCATE edg.user_promo_codes`
 
-  truncate_vehicle_location_histories(type: exec) `TRUNCATE edg.vehicle_location_histories`
+  truncate_vehicle_location_histories `TRUNCATE edg.vehicle_location_histories`
 
-  truncate_rides(type: exec) `TRUNCATE edg.rides`
+  truncate_rides `TRUNCATE edg.rides`
 
-  truncate_vehicles(type: exec) `TRUNCATE edg.vehicles`
+  truncate_vehicles `TRUNCATE edg.vehicles`
 
-  truncate_promo_codes(type: exec) `TRUNCATE edg.promo_codes`
+  truncate_promo_codes `TRUNCATE edg.promo_codes`
 
-  truncate_users(type: exec) `TRUNCATE edg.users`
+  truncate_users `TRUNCATE edg.users`
 }
 
 down {
-  drop_user_promo_codes(type: exec) `DROP TABLE IF EXISTS edg.user_promo_codes`
+  drop_user_promo_codes `DROP TABLE IF EXISTS edg.user_promo_codes`
 
-  drop_vehicle_location_histories(type: exec) `DROP TABLE IF EXISTS edg.vehicle_location_histories`
+  drop_vehicle_location_histories `DROP TABLE IF EXISTS edg.vehicle_location_histories`
 
-  drop_rides(type: exec) `DROP TABLE IF EXISTS edg.rides`
+  drop_rides `DROP TABLE IF EXISTS edg.rides`
 
-  drop_vehicles(type: exec) `DROP TABLE IF EXISTS edg.vehicles`
+  drop_vehicles `DROP TABLE IF EXISTS edg.vehicles`
 
-  drop_promo_codes(type: exec) `DROP TABLE IF EXISTS edg.promo_codes`
+  drop_promo_codes `DROP TABLE IF EXISTS edg.promo_codes`
 
-  drop_users(type: exec) `DROP TABLE IF EXISTS edg.users`
+  drop_users `DROP TABLE IF EXISTS edg.users`
 
-  drop_keyspace(type: exec) `DROP KEYSPACE IF EXISTS edg`
+  drop_keyspace `DROP KEYSPACE IF EXISTS edg`
 }
 
 expect {

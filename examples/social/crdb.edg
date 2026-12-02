@@ -192,33 +192,33 @@ run {
 }
 
 deseed {
-  truncate_post_tag(type: exec) `TRUNCATE TABLE post_tag`
+  truncate_post_tag `TRUNCATE TABLE post_tag`
 
-  truncate_comment(type: exec) `TRUNCATE TABLE comment`
+  truncate_comment `TRUNCATE TABLE comment`
 
-  truncate_post_like(type: exec) `TRUNCATE TABLE post_like`
+  truncate_post_like `TRUNCATE TABLE post_like`
 
-  truncate_follow(type: exec) `TRUNCATE TABLE follow`
+  truncate_follow `TRUNCATE TABLE follow`
 
-  truncate_post(type: exec) `TRUNCATE TABLE post`
+  truncate_post `TRUNCATE TABLE post`
 
-  truncate_tag(type: exec) `TRUNCATE TABLE tag`
+  truncate_tag `TRUNCATE TABLE tag`
 
-  truncate_user_profile(type: exec) `TRUNCATE TABLE user_profile CASCADE`
+  truncate_user_profile `TRUNCATE TABLE user_profile CASCADE`
 }
 
 down {
-  drop_post_tag(type: exec) `DROP TABLE IF EXISTS post_tag`
+  drop_post_tag `DROP TABLE IF EXISTS post_tag`
 
-  drop_comment(type: exec) `DROP TABLE IF EXISTS comment`
+  drop_comment `DROP TABLE IF EXISTS comment`
 
-  drop_post_like(type: exec) `DROP TABLE IF EXISTS post_like`
+  drop_post_like `DROP TABLE IF EXISTS post_like`
 
-  drop_follow(type: exec) `DROP TABLE IF EXISTS follow`
+  drop_follow `DROP TABLE IF EXISTS follow`
 
-  drop_post(type: exec) `DROP TABLE IF EXISTS post`
+  drop_post `DROP TABLE IF EXISTS post`
 
-  drop_tag(type: exec) `DROP TABLE IF EXISTS tag`
+  drop_tag `DROP TABLE IF EXISTS tag`
 
-  drop_user_profile(type: exec) `DROP TABLE IF EXISTS user_profile`
+  drop_user_profile `DROP TABLE IF EXISTS user_profile`
 }

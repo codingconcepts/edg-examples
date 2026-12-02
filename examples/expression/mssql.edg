@@ -175,9 +175,9 @@ run {
 }
 
 deseed {
-  truncate(type: exec) `DELETE FROM expr_demo`
+  truncate `DELETE FROM expr_demo`
 }
 
 down {
-  drop(type: exec) `DROP TABLE IF EXISTS expr_demo`
+  drop `DROP TABLE IF EXISTS expr_demo`
 }

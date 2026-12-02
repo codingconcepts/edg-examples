@@ -29,13 +29,13 @@ seed {
 }
 
 deseed {
-  truncate_account(type: exec) `TRUNCATE TABLE account CASCADE`
+  truncate_account `TRUNCATE TABLE account CASCADE`
 
-  truncate_customer(type: exec) `TRUNCATE TABLE customer CASCADE`
+  truncate_customer `TRUNCATE TABLE customer CASCADE`
 }
 
 down {
-  drop_account(type: exec) `DROP TABLE IF EXISTS account`
+  drop_account `DROP TABLE IF EXISTS account`
 
-  drop_customer(type: exec) `DROP TABLE IF EXISTS customer`
+  drop_customer `DROP TABLE IF EXISTS customer`
 }

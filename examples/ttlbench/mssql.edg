@@ -31,11 +31,11 @@ run {
 }
 
 deseed {
-  delete_ttlbench(type: exec) `DELETE FROM ttlbench`
+  delete_ttlbench `DELETE FROM ttlbench`
 }
 
 down {
-  drop_ttlbench(type: exec) `DROP TABLE IF EXISTS ttlbench`
+  drop_ttlbench `DROP TABLE IF EXISTS ttlbench`
 }
 
 expect {

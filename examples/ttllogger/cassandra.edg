@@ -1,10 +1,10 @@
 let message_size = int(coalesce(env_nil('MESSAGE_SIZE'), 256))
 
 up {
-  create_keyspace(type: exec) `CREATE KEYSPACE IF NOT EXISTS edg
+  create_keyspace `CREATE KEYSPACE IF NOT EXISTS edg
     WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}`
 
-  create_events(type: exec) `CREATE TABLE IF NOT EXISTS edg.events (
+  create_events `CREATE TABLE IF NOT EXISTS edg.events (
       id UUID,
       level TEXT,
       source TEXT,
@@ -44,13 +44,13 @@ run {
 }
 
 deseed {
-  truncate_events(type: exec) `TRUNCATE edg.events`
+  truncate_events `TRUNCATE edg.events`
 }
 
 down {
-  drop_events(type: exec) `DROP TABLE IF EXISTS edg.events`
+  drop_events `DROP TABLE IF EXISTS edg.events`
 
-  drop_keyspace(type: exec) `DROP KEYSPACE IF EXISTS edg`
+  drop_keyspace `DROP KEYSPACE IF EXISTS edg`
 }
 
 expect {

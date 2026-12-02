@@ -92,9 +92,9 @@ stats (rate: 20 / 1s, smooth: none) {
 }
 
 deseed {
-  truncate_customer(type: exec) `TRUNCATE TABLE customer`
+  truncate_customer `TRUNCATE TABLE customer`
 }
 
 down {
-  drop_customer(type: exec) `DROP TABLE IF EXISTS customer`
+  drop_customer `DROP TABLE IF EXISTS customer`
 }

@@ -25,5 +25,5 @@ run {
 }
 
 down {
-  drop_blob_test(type: exec) `DROP TABLE IF EXISTS blob_test`
+  drop_blob_test `DROP TABLE IF EXISTS blob_test`
 }

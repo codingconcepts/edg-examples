@@ -38,9 +38,9 @@ seed {
 }
 
 deseed {
-  delete_samples(type: exec) `DELETE FROM samples WHERE true`
+  delete_samples `DELETE FROM samples WHERE true`
 
-  delete_orders(type: exec) `DELETE FROM orders WHERE true`
+  delete_orders `DELETE FROM orders WHERE true`
 }
 
 down {

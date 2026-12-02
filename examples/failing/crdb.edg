@@ -15,9 +15,9 @@ run {
 }
 
 deseed {
-  truncate_event(type: exec) `TRUNCATE TABLE event`
+  truncate_event `TRUNCATE TABLE event`
 }
 
 down {
-  drop_event(type: exec) `DROP TABLE IF EXISTS event`
+  drop_event `DROP TABLE IF EXISTS event`
 }

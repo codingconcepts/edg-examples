@@ -64,7 +64,7 @@ run {
 }
 
 deseed {
-  truncate_order(type: exec) `TRUNCATE TABLE order_tbl`
+  truncate_order `TRUNCATE TABLE order_tbl`
 }
 
 down {

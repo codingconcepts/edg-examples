@@ -73,13 +73,13 @@ run {
 }
 
 deseed {
-  delete_agg_snapshot(type: exec) `DELETE FROM agg_snapshot`
+  delete_agg_snapshot `DELETE FROM agg_snapshot`
 
-  delete_product(type: exec) `DELETE FROM product`
+  delete_product `DELETE FROM product`
 }
 
 down {
-  drop_agg_snapshot(type: exec) `DROP TABLE IF EXISTS agg_snapshot`
+  drop_agg_snapshot `DROP TABLE IF EXISTS agg_snapshot`
 
-  drop_product(type: exec) `DROP TABLE IF EXISTS product`
+  drop_product `DROP TABLE IF EXISTS product`
 }

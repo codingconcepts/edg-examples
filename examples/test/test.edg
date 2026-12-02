@@ -4,7 +4,7 @@ let batch_size = 100
 up {
   # A map has to exist before anything can read or write it, so the up
   # section is what makes the config runnable.
-  create(type: exec) `CREATE customer`
+  create `CREATE customer`
 }
 
 seed {
@@ -62,5 +62,5 @@ deseed {
 
 down {
   # DROP removes the map itself.
-  drop(type: exec) `DROP customer`
+  drop `DROP customer`
 }

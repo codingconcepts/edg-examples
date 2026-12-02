@@ -39,9 +39,9 @@ run {
 }
 
 deseed {
-  delete_article(type: exec) `DELETE FROM article`
+  delete_article `DELETE FROM article`
 }
 
 down {
-  drop_article(type: exec) `DROP TABLE IF EXISTS article`
+  drop_article `DROP TABLE IF EXISTS article`
 }

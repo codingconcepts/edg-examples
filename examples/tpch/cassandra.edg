@@ -8,17 +8,17 @@ let orders       = int(coalesce(env_nil('ORDERS'), 1000))
 let batch_size   = int(coalesce(env_nil('BATCH_SIZE'), 100))
 
 up {
-  create_keyspace(type: exec) `CREATE KEYSPACE IF NOT EXISTS edg
+  create_keyspace `CREATE KEYSPACE IF NOT EXISTS edg
     WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}`
 
-  create_region(type: exec) `CREATE TABLE IF NOT EXISTS edg.region (
+  create_region `CREATE TABLE IF NOT EXISTS edg.region (
       r_regionkey INT,
       r_name TEXT,
       r_comment TEXT,
       PRIMARY KEY (r_regionkey)
     )`
 
-  create_nation(type: exec) `CREATE TABLE IF NOT EXISTS edg.nation (
+  create_nation `CREATE TABLE IF NOT EXISTS edg.nation (
       n_nationkey INT,
       n_name TEXT,
       n_regionkey INT,
@@ -26,7 +26,7 @@ up {
       PRIMARY KEY (n_nationkey)
     )`
 
-  create_supplier(type: exec) `CREATE TABLE IF NOT EXISTS edg.supplier (
+  create_supplier `CREATE TABLE IF NOT EXISTS edg.supplier (
       s_suppkey INT,
       s_name TEXT,
       s_address TEXT,
@@ -37,7 +37,7 @@ up {
       PRIMARY KEY (s_suppkey)
     )`
 
-  create_part(type: exec) `CREATE TABLE IF NOT EXISTS edg.part (
+  create_part `CREATE TABLE IF NOT EXISTS edg.part (
       p_partkey INT,
       p_name TEXT,
       p_mfgr TEXT,
@@ -50,7 +50,7 @@ up {
       PRIMARY KEY (p_partkey)
     )`
 
-  create_partsupp(type: exec) `CREATE TABLE IF NOT EXISTS edg.partsupp (
+  create_partsupp `CREATE TABLE IF NOT EXISTS edg.partsupp (
       ps_partkey INT,
       ps_suppkey INT,
       ps_availqty INT,
@@ -59,7 +59,7 @@ up {
       PRIMARY KEY (ps_partkey, ps_suppkey)
     )`
 
-  create_customer(type: exec) `CREATE TABLE IF NOT EXISTS edg.customer (
+  create_customer `CREATE TABLE IF NOT EXISTS edg.customer (
       c_custkey INT,
       c_name TEXT,
       c_address TEXT,
@@ -71,7 +71,7 @@ up {
       PRIMARY KEY (c_custkey)
     )`
 
-  create_orders(type: exec) `CREATE TABLE IF NOT EXISTS edg.orders (
+  create_orders `CREATE TABLE IF NOT EXISTS edg.orders (
       o_orderkey INT,
       o_custkey INT,
       o_orderstatus TEXT,
@@ -84,7 +84,7 @@ up {
       PRIMARY KEY (o_orderkey)
     )`
 
-  create_lineitem(type: exec) `CREATE TABLE IF NOT EXISTS edg.lineitem (
+  create_lineitem `CREATE TABLE IF NOT EXISTS edg.lineitem (
       l_orderkey INT,
       l_linenumber INT,
       l_partkey INT,
@@ -267,41 +267,41 @@ run {
 }
 
 deseed {
-  truncate_lineitem(type: exec) `TRUNCATE edg.lineitem`
+  truncate_lineitem `TRUNCATE edg.lineitem`
 
-  truncate_orders(type: exec) `TRUNCATE edg.orders`
+  truncate_orders `TRUNCATE edg.orders`
 
-  truncate_partsupp(type: exec) `TRUNCATE edg.partsupp`
+  truncate_partsupp `TRUNCATE edg.partsupp`
 
-  truncate_customer(type: exec) `TRUNCATE edg.customer`
+  truncate_customer `TRUNCATE edg.customer`
 
-  truncate_part(type: exec) `TRUNCATE edg.part`
+  truncate_part `TRUNCATE edg.part`
 
-  truncate_supplier(type: exec) `TRUNCATE edg.supplier`
+  truncate_supplier `TRUNCATE edg.supplier`
 
-  truncate_nation(type: exec) `TRUNCATE edg.nation`
+  truncate_nation `TRUNCATE edg.nation`
 
-  truncate_region(type: exec) `TRUNCATE edg.region`
+  truncate_region `TRUNCATE edg.region`
 }
 
 down {
-  drop_lineitem(type: exec) `DROP TABLE IF EXISTS edg.lineitem`
+  drop_lineitem `DROP TABLE IF EXISTS edg.lineitem`
 
-  drop_orders(type: exec) `DROP TABLE IF EXISTS edg.orders`
+  drop_orders `DROP TABLE IF EXISTS edg.orders`
 
-  drop_partsupp(type: exec) `DROP TABLE IF EXISTS edg.partsupp`
+  drop_partsupp `DROP TABLE IF EXISTS edg.partsupp`
 
-  drop_customer(type: exec) `DROP TABLE IF EXISTS edg.customer`
+  drop_customer `DROP TABLE IF EXISTS edg.customer`
 
-  drop_part(type: exec) `DROP TABLE IF EXISTS edg.part`
+  drop_part `DROP TABLE IF EXISTS edg.part`
 
-  drop_supplier(type: exec) `DROP TABLE IF EXISTS edg.supplier`
+  drop_supplier `DROP TABLE IF EXISTS edg.supplier`
 
-  drop_nation(type: exec) `DROP TABLE IF EXISTS edg.nation`
+  drop_nation `DROP TABLE IF EXISTS edg.nation`
 
-  drop_region(type: exec) `DROP TABLE IF EXISTS edg.region`
+  drop_region `DROP TABLE IF EXISTS edg.region`
 
-  drop_keyspace(type: exec) `DROP KEYSPACE IF EXISTS edg`
+  drop_keyspace `DROP KEYSPACE IF EXISTS edg`
 }
 
 expect {

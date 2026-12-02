@@ -80,21 +80,21 @@ run {
 }
 
 deseed {
-  delete_reaction(type: exec) `DELETE FROM reaction`
+  delete_reaction `DELETE FROM reaction`
 
-  delete_comment(type: exec) `DELETE FROM comment`
+  delete_comment `DELETE FROM comment`
 
-  delete_video(type: exec) `DELETE FROM video`
+  delete_video `DELETE FROM video`
 
-  delete_post(type: exec) `DELETE FROM post`
+  delete_post `DELETE FROM post`
 }
 
 down {
-  drop_reaction(type: exec) `DROP TABLE IF EXISTS reaction`
+  drop_reaction `DROP TABLE IF EXISTS reaction`
 
-  drop_comment(type: exec) `DROP TABLE IF EXISTS comment`
+  drop_comment `DROP TABLE IF EXISTS comment`
 
-  drop_video(type: exec) `DROP TABLE IF EXISTS video`
+  drop_video `DROP TABLE IF EXISTS video`
 
-  drop_post(type: exec) `DROP TABLE IF EXISTS post`
+  drop_post `DROP TABLE IF EXISTS post`
 }

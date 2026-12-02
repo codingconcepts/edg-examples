@@ -235,7 +235,7 @@ seed {
     CROSS JOIN UNNEST(GENERATE_ARRAY(1, MOD(ABS(FARM_FINGERPRINT(CONCAT(CAST(o.o_orderkey AS STRING), 'ln'))), 4) + 1)) AS ln
     WHERE o.o_orderkey > $1 * $2
       AND o.o_orderkey <= ($1 + 1) * $2` (
-    batch(orders / batch_size),
+    batch(ceil(orders / batch_size)),
     batch_size,
     parts,
     suppliers
@@ -311,39 +311,39 @@ run {
 }
 
 deseed {
-  delete_lineitem(type: exec) `DELETE FROM lineitem WHERE TRUE`
+  delete_lineitem `DELETE FROM lineitem WHERE TRUE`
 
-  delete_orders(type: exec) `DELETE FROM orders WHERE TRUE`
+  delete_orders `DELETE FROM orders WHERE TRUE`
 
-  delete_partsupp(type: exec) `DELETE FROM partsupp WHERE TRUE`
+  delete_partsupp `DELETE FROM partsupp WHERE TRUE`
 
-  delete_customer(type: exec) `DELETE FROM customer WHERE TRUE`
+  delete_customer `DELETE FROM customer WHERE TRUE`
 
-  delete_part(type: exec) `DELETE FROM part WHERE TRUE`
+  delete_part `DELETE FROM part WHERE TRUE`
 
-  delete_supplier(type: exec) `DELETE FROM supplier WHERE TRUE`
+  delete_supplier `DELETE FROM supplier WHERE TRUE`
 
-  delete_nation(type: exec) `DELETE FROM nation WHERE TRUE`
+  delete_nation `DELETE FROM nation WHERE TRUE`
 
-  delete_region(type: exec) `DELETE FROM region WHERE TRUE`
+  delete_region `DELETE FROM region WHERE TRUE`
 }
 
 down {
-  drop_lineitem(type: exec) `DROP TABLE IF EXISTS lineitem`
+  drop_lineitem `DROP TABLE IF EXISTS lineitem`
 
-  drop_orders(type: exec) `DROP TABLE IF EXISTS orders`
+  drop_orders `DROP TABLE IF EXISTS orders`
 
-  drop_partsupp(type: exec) `DROP TABLE IF EXISTS partsupp`
+  drop_partsupp `DROP TABLE IF EXISTS partsupp`
 
-  drop_customer(type: exec) `DROP TABLE IF EXISTS customer`
+  drop_customer `DROP TABLE IF EXISTS customer`
 
-  drop_part(type: exec) `DROP TABLE IF EXISTS part`
+  drop_part `DROP TABLE IF EXISTS part`
 
-  drop_supplier(type: exec) `DROP TABLE IF EXISTS supplier`
+  drop_supplier `DROP TABLE IF EXISTS supplier`
 
-  drop_nation(type: exec) `DROP TABLE IF EXISTS nation`
+  drop_nation `DROP TABLE IF EXISTS nation`
 
-  drop_region(type: exec) `DROP TABLE IF EXISTS region`
+  drop_region `DROP TABLE IF EXISTS region`
 }
 
 expect {

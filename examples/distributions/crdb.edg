@@ -106,13 +106,13 @@ run {
 }
 
 deseed {
-  truncate_distributions(type: exec) `TRUNCATE TABLE distributions`
+  truncate_distributions `TRUNCATE TABLE distributions`
 
-  truncate_orders(type: exec) `TRUNCATE TABLE orders`
+  truncate_orders `TRUNCATE TABLE orders`
 }
 
 down {
-  drop_distributions(type: exec) `DROP TABLE IF EXISTS distributions`
+  drop_distributions `DROP TABLE IF EXISTS distributions`
 
-  drop_orders(type: exec) `DROP TABLE IF EXISTS orders`
+  drop_orders `DROP TABLE IF EXISTS orders`
 }

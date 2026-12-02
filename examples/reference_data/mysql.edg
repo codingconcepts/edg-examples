@@ -7,7 +7,7 @@ ref regions [
 ]
 
 up {
-  create_customer(type: exec) `CREATE TABLE IF NOT EXISTS customer (
+  create_customer `CREATE TABLE IF NOT EXISTS customer (
       id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
       email VARCHAR(255) NOT NULL,
       region VARCHAR(50) NOT NULL,
@@ -25,9 +25,9 @@ seed {
 }
 
 deseed {
-  delete_customer(type: exec) `DELETE FROM customer`
+  delete_customer `DELETE FROM customer`
 }
 
 down {
-  drop_customer(type: exec) `DROP TABLE IF EXISTS customer`
+  drop_customer `DROP TABLE IF EXISTS customer`
 }

@@ -36,11 +36,11 @@ run {
 }
 
 deseed {
-  truncate_kv(type: exec) `TRUNCATE TABLE kv`
+  truncate_kv `TRUNCATE TABLE kv`
 }
 
 down {
-  drop_kv(type: exec) `DROP TABLE IF EXISTS kv`
+  drop_kv `DROP TABLE IF EXISTS kv`
 }
 
 expect {

@@ -1,0 +1,149 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - dogsled
+    - dupl
+    - errcheck
+    - errorlint
+    - fatcontext
+    - gocritic
+    - gocyclo
+    - gosec
+    - govet
+    - grouper
+    - iface
+    - ineffassign
+    - intrange
+    - misspell
+    - modernize
+    - nilerr
+    - nilnesserr
+    - nilnil
+    - perfsprint
+    - prealloc
+    - promlinter
+    - recvcheck
+    - revive
+    - rowserrcheck
+    - sloglint
+    - sqlclosecheck
+    - staticcheck
+    - tagalign
+    - testifylint
+    - thelper
+    - unconvert
+    - unparam
+    - unused
+    - usestdlibvars
+    - usetesting
+    - wsl_v5
+  settings:
+    dupl:
+      threshold: 75
+    errcheck:
+      check-type-assertions: true
+      check-blank: true
+    govet:
+      enable-all: true
+    gocyclo:
+      min-complexity: 20
+    revive:
+      severity: warning
+      rules:
+        - name: blank-imports
+        - name: context-as-argument
+        - name: context-keys-type
+        - name: dot-imports
+        - name: empty-block
+        - name: error-naming
+        - name: error-return
+        - name: error-strings
+        - name: errorf
+        - name: increment-decrement
+        - name: indent-error-flow
+        - name: range
+        - name: receiver-naming
+        - name: redefines-builtin-id
+        - name: superfluous-else
+        - name: time-naming
+        - name: unexported-return
+        - name: unreachable-code
+        - name: unused-parameter
+        - name: var-declaration
+        - name: var-naming
+        - name: unused-receiver
+    wsl_v5:
+      force-err-cuddling: true
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - performance
+      disabled-checks:
+        - hugeParam
+    gosec:
+      excludes:
+        - G404 # We purposefully use insecure prngs.
+        - G602 # False positive on Go 1.22+ range variables.
+    testifylint:
+      enable-all: true
+  exclusions:
+    rules:
+      # Parallel per-locale data tables of non-English names and words.
+      - path: pkg/gen/locale_data\.go
+        linters:
+          - dupl
+          - misspell
+      # md5 and sha1 are algorithms the hash() generator exposes to users
+      # by name; they are never used for security here.
+      - path: pkg/gen/hash\.go
+        linters:
+          - gosec
+      # Developer-only integration harness: shells out to go and docker
+      # with commands it composes itself.
+      - path: cmd/harness/
+        linters:
+          - gosec
+      # Developer-only benchmark differ: reads the two files it is given
+      # on the command line, which is the whole job.
+      - path: cmd/perfcheck/
+        linters:
+          - gosec
+      # Tests are linted, but these fire constantly on patterns that are
+      # normal in a test and say nothing about whether the code is right.
+      - path: _test\.go
+        linters:
+          - dupl # Table-driven cases repeat each other by design.
+          - errcheck # Fixture setup and teardown discard errors on purpose.
+          - gosec # Fixture file modes and paths, nearly all under t.TempDir().
+          - prealloc # Micro-optimising a test slice buys nothing.
+          - nilnil # Fakes return (nil, nil) to mean "nothing to do".
+          - unparam # Helpers keep a general signature for one caller.
+      # Field order is a runtime memory concern; test tables are written
+      # in whatever order reads best.
+      - path: _test\.go
+        linters:
+          - govet
+        text: "fieldalignment:"
+      # Callback and interface signatures fix these, and test helpers take
+      # t first by convention, which is what context-as-argument objects to.
+      - path: _test\.go
+        linters:
+          - revive
+        text: "unused-parameter:|unused-receiver:|context-as-argument:"
+      # Benchmark sink: overwriting it is the work being measured.
+      - path: pkg/dialect/perf_test\.go
+        linters:
+          - ineffassign
+    paths:
+      - vendor
+      - third_party
+      #- ".*_test\\.go" # Comment to include tests.
+
+run:
+  timeout: 5m
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

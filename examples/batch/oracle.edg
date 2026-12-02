@@ -46,9 +46,9 @@ seed {
 }
 
 deseed {
-  truncate_review(type: exec) `TRUNCATE TABLE review`
+  truncate_review `TRUNCATE TABLE review`
 
-  truncate_product(type: exec) `TRUNCATE TABLE product`
+  truncate_product `TRUNCATE TABLE product`
 }
 
 down {

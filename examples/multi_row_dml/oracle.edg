@@ -42,13 +42,13 @@ seed {
 }
 
 deseed {
-  truncate_review(type: exec) `TRUNCATE TABLE review`
+  truncate_review `TRUNCATE TABLE review`
 
-  truncate_product(type: exec) `TRUNCATE TABLE product`
+  truncate_product `TRUNCATE TABLE product`
 }
 
 down {
-  drop_review(type: exec) `DROP TABLE review CASCADE CONSTRAINTS PURGE`
+  drop_review `DROP TABLE review CASCADE CONSTRAINTS PURGE`
 
-  drop_product(type: exec) `DROP TABLE product CASCADE CONSTRAINTS PURGE`
+  drop_product `DROP TABLE product CASCADE CONSTRAINTS PURGE`
 }

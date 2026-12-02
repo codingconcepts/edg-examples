@@ -41,9 +41,9 @@ run {
 }
 
 deseed {
-  truncate_greetings(type: exec) `TRUNCATE TABLE greetings`
+  truncate_greetings `TRUNCATE TABLE greetings`
 }
 
 down {
-  drop_greetings(type: exec) `DROP TABLE IF EXISTS greetings`
+  drop_greetings `DROP TABLE IF EXISTS greetings`
 }

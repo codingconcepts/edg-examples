@@ -49,7 +49,7 @@ run {
 }
 
 deseed {
-  truncate_kv(type: exec) `TRUNCATE TABLE kv`
+  truncate_kv `TRUNCATE TABLE kv`
 }
 
 down {

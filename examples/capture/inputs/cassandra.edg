@@ -3,15 +3,15 @@ let initial_balance = int(coalesce(env_nil('INITIAL_BALANCE'), 1000))
 let batch_size      = int(coalesce(env_nil('BATCH_SIZE'), 100))
 
 up {
-  create_keyspace(type: exec) `CREATE KEYSPACE IF NOT EXISTS edg
+  create_keyspace `CREATE KEYSPACE IF NOT EXISTS edg
     WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}`
 
-  create_customer(type: exec) `CREATE TABLE IF NOT EXISTS edg.customer (
+  create_customer `CREATE TABLE IF NOT EXISTS edg.customer (
       id UUID PRIMARY KEY,
       email TEXT
     )`
 
-  create_account(type: exec) `CREATE TABLE IF NOT EXISTS edg.account (
+  create_account `CREATE TABLE IF NOT EXISTS edg.account (
       id UUID PRIMARY KEY,
       customer_id UUID,
       balance DOUBLE

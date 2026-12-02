@@ -191,31 +191,31 @@ run {
 }
 
 deseed {
-  truncate_user_promo_codes(type: exec) `TRUNCATE TABLE user_promo_codes`
+  truncate_user_promo_codes `TRUNCATE TABLE user_promo_codes`
 
-  truncate_vehicle_location_histories(type: exec) `TRUNCATE TABLE vehicle_location_histories`
+  truncate_vehicle_location_histories `TRUNCATE TABLE vehicle_location_histories`
 
-  truncate_rides(type: exec) `TRUNCATE TABLE rides`
+  truncate_rides `TRUNCATE TABLE rides`
 
-  truncate_vehicles(type: exec) `TRUNCATE TABLE vehicles`
+  truncate_vehicles `TRUNCATE TABLE vehicles`
 
-  truncate_promo_codes(type: exec) `TRUNCATE TABLE promo_codes`
+  truncate_promo_codes `TRUNCATE TABLE promo_codes`
 
-  truncate_users(type: exec) `TRUNCATE TABLE users`
+  truncate_users `TRUNCATE TABLE users`
 }
 
 down {
-  drop_user_promo_codes(type: exec) `DROP TABLE IF EXISTS user_promo_codes`
+  drop_user_promo_codes `DROP TABLE IF EXISTS user_promo_codes`
 
-  drop_vehicle_location_histories(type: exec) `DROP TABLE IF EXISTS vehicle_location_histories`
+  drop_vehicle_location_histories `DROP TABLE IF EXISTS vehicle_location_histories`
 
-  drop_rides(type: exec) `DROP TABLE IF EXISTS rides`
+  drop_rides `DROP TABLE IF EXISTS rides`
 
-  drop_vehicles(type: exec) `DROP TABLE IF EXISTS vehicles`
+  drop_vehicles `DROP TABLE IF EXISTS vehicles`
 
-  drop_promo_codes(type: exec) `DROP TABLE IF EXISTS promo_codes`
+  drop_promo_codes `DROP TABLE IF EXISTS promo_codes`
 
-  drop_users(type: exec) `DROP TABLE IF EXISTS users`
+  drop_users `DROP TABLE IF EXISTS users`
 }
 
 expect {

@@ -82,9 +82,9 @@ run {
 }
 
 deseed {
-  truncate_agg_snapshot(type: exec) `TRUNCATE TABLE agg_snapshot`
+  truncate_agg_snapshot `TRUNCATE TABLE agg_snapshot`
 
-  truncate_product(type: exec) `TRUNCATE TABLE product`
+  truncate_product `TRUNCATE TABLE product`
 }
 
 down {

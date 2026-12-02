@@ -65,17 +65,17 @@ run {
 }
 
 deseed {
-  delete_c(type: exec) `DELETE FROM c`
+  delete_c `DELETE FROM c`
 
-  delete_b(type: exec) `DELETE FROM b`
+  delete_b `DELETE FROM b`
 
-  delete_a(type: exec) `DELETE FROM a`
+  delete_a `DELETE FROM a`
 }
 
 down {
-  drop_c(type: exec) `DROP TABLE IF EXISTS c`
+  drop_c `DROP TABLE IF EXISTS c`
 
-  drop_b(type: exec) `DROP TABLE IF EXISTS b`
+  drop_b `DROP TABLE IF EXISTS b`
 
-  drop_a(type: exec) `DROP TABLE IF EXISTS a`
+  drop_a `DROP TABLE IF EXISTS a`
 }

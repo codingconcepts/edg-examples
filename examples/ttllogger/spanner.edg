@@ -48,15 +48,15 @@ run {
 }
 
 deseed {
-  delete_events(type: exec) `DELETE FROM events WHERE TRUE`
+  delete_events `DELETE FROM events WHERE TRUE`
 }
 
 down {
-  drop_idx_events_level_created(type: exec) `DROP INDEX IF EXISTS idx_events_level_created`
+  drop_idx_events_level_created `DROP INDEX IF EXISTS idx_events_level_created`
 
-  drop_idx_events_created(type: exec) `DROP INDEX IF EXISTS idx_events_created`
+  drop_idx_events_created `DROP INDEX IF EXISTS idx_events_created`
 
-  drop_events(type: exec) `DROP TABLE IF EXISTS events`
+  drop_events `DROP TABLE IF EXISTS events`
 }
 
 expect {

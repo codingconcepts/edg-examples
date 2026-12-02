@@ -247,29 +247,29 @@ run {
 }
 
 deseed {
-  delete_task_comment(type: exec) `DELETE FROM task_comment`
+  delete_task_comment `DELETE FROM task_comment`
 
-  delete_task(type: exec) `DELETE FROM task`
+  delete_task `DELETE FROM task`
 
-  delete_project(type: exec) `DELETE FROM project`
+  delete_project `DELETE FROM project`
 
-  delete_billing_usage(type: exec) `DELETE FROM billing_usage`
+  delete_billing_usage `DELETE FROM billing_usage`
 
-  delete_app_user(type: exec) `DELETE FROM app_user`
+  delete_app_user `DELETE FROM app_user`
 
-  delete_tenant(type: exec) `DELETE FROM tenant`
+  delete_tenant `DELETE FROM tenant`
 }
 
 down {
-  drop_task_comment(type: exec) `DROP TABLE IF EXISTS task_comment`
+  drop_task_comment `DROP TABLE IF EXISTS task_comment`
 
-  drop_task(type: exec) `DROP TABLE IF EXISTS task`
+  drop_task `DROP TABLE IF EXISTS task`
 
-  drop_project(type: exec) `DROP TABLE IF EXISTS project`
+  drop_project `DROP TABLE IF EXISTS project`
 
-  drop_billing_usage(type: exec) `DROP TABLE IF EXISTS billing_usage`
+  drop_billing_usage `DROP TABLE IF EXISTS billing_usage`
 
-  drop_app_user(type: exec) `DROP TABLE IF EXISTS app_user`
+  drop_app_user `DROP TABLE IF EXISTS app_user`
 
-  drop_tenant(type: exec) `DROP TABLE IF EXISTS tenant`
+  drop_tenant `DROP TABLE IF EXISTS tenant`
 }

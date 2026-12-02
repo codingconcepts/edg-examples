@@ -217,33 +217,33 @@ run {
 }
 
 deseed {
-  delete_post_tag(type: exec) `DELETE FROM post_tag`
+  delete_post_tag `DELETE FROM post_tag`
 
-  delete_comment(type: exec) `DELETE FROM comment`
+  delete_comment `DELETE FROM comment`
 
-  delete_post_like(type: exec) `DELETE FROM post_like`
+  delete_post_like `DELETE FROM post_like`
 
-  delete_follow(type: exec) `DELETE FROM follow`
+  delete_follow `DELETE FROM follow`
 
-  delete_post(type: exec) `DELETE FROM post`
+  delete_post `DELETE FROM post`
 
-  delete_tag(type: exec) `DELETE FROM tag`
+  delete_tag `DELETE FROM tag`
 
-  delete_user_profile(type: exec) `DELETE FROM user_profile`
+  delete_user_profile `DELETE FROM user_profile`
 }
 
 down {
-  drop_post_tag(type: exec) `DROP TABLE IF EXISTS post_tag`
+  drop_post_tag `DROP TABLE IF EXISTS post_tag`
 
-  drop_comment(type: exec) `DROP TABLE IF EXISTS comment`
+  drop_comment `DROP TABLE IF EXISTS comment`
 
-  drop_post_like(type: exec) `DROP TABLE IF EXISTS post_like`
+  drop_post_like `DROP TABLE IF EXISTS post_like`
 
-  drop_follow(type: exec) `DROP TABLE IF EXISTS follow`
+  drop_follow `DROP TABLE IF EXISTS follow`
 
-  drop_post(type: exec) `DROP TABLE IF EXISTS post`
+  drop_post `DROP TABLE IF EXISTS post`
 
-  drop_tag(type: exec) `DROP TABLE IF EXISTS tag`
+  drop_tag `DROP TABLE IF EXISTS tag`
 
-  drop_user_profile(type: exec) `DROP TABLE IF EXISTS user_profile`
+  drop_user_profile `DROP TABLE IF EXISTS user_profile`
 }

@@ -30,7 +30,7 @@ seed {
 }
 
 deseed {
-  truncate_user(type: exec) `TRUNCATE TABLE "user"`
+  truncate_user `TRUNCATE TABLE "user"`
 }
 
 down {

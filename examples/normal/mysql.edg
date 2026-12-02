@@ -54,13 +54,13 @@ run {
 }
 
 deseed {
-  delete_review(type: exec) `DELETE FROM review`
+  delete_review `DELETE FROM review`
 
-  delete_product(type: exec) `DELETE FROM product`
+  delete_product `DELETE FROM product`
 }
 
 down {
-  drop_review(type: exec) `DROP TABLE IF EXISTS review`
+  drop_review `DROP TABLE IF EXISTS review`
 
-  drop_product(type: exec) `DROP TABLE IF EXISTS product`
+  drop_product `DROP TABLE IF EXISTS product`
 }

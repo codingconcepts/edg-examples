@@ -65,7 +65,7 @@ run {
 }
 
 deseed {
-  truncate_events(type: exec) `TRUNCATE TABLE events`
+  truncate_events `TRUNCATE TABLE events`
 }
 
 down {

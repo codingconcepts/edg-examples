@@ -41,7 +41,7 @@ seed {
 }
 
 deseed {
-  delete_sequences(type: exec) `DELETE FROM sequences WHERE true`
+  delete_sequences `DELETE FROM sequences WHERE true`
 }
 
 down {

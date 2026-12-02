@@ -2,7 +2,7 @@ let contacts   = 10000
 let batch_size = 1000
 
 up {
-  create_contact(type: exec) `CREATE TABLE IF NOT EXISTS contact (
+  create_contact `CREATE TABLE IF NOT EXISTS contact (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       name STRING NOT NULL,
       email STRING,
@@ -25,9 +25,9 @@ seed {
 }
 
 deseed {
-  truncate_contact(type: exec) `TRUNCATE TABLE contact`
+  truncate_contact `TRUNCATE TABLE contact`
 }
 
 down {
-  drop_contact(type: exec) `DROP TABLE IF EXISTS contact`
+  drop_contact `DROP TABLE IF EXISTS contact`
 }

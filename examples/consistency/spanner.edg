@@ -117,31 +117,31 @@ run {
 }
 
 deseed {
-  delete_ledger(type: exec) `DELETE FROM ledger WHERE TRUE`
+  delete_ledger `DELETE FROM ledger WHERE TRUE`
 
-  reset_accounts(type: exec) `UPDATE account SET balance = $1, version = 0 WHERE TRUE` (initial_balance)
+  reset_accounts `UPDATE account SET balance = $1, version = 0 WHERE TRUE` (initial_balance)
 
-  reset_counters(type: exec) `UPDATE counter SET value = 0 WHERE TRUE`
+  reset_counters `UPDATE counter SET value = 0 WHERE TRUE`
 
-  reset_oncall(type: exec) `UPDATE oncall SET on_duty = true WHERE TRUE`
+  reset_oncall `UPDATE oncall SET on_duty = true WHERE TRUE`
 
-  reset_blind_write(type: exec) `UPDATE blind_write SET value = 0 WHERE TRUE`
+  reset_blind_write `UPDATE blind_write SET value = 0 WHERE TRUE`
 
-  reset_cas(type: exec) `UPDATE cas SET value = 0, version = 0 WHERE TRUE`
+  reset_cas `UPDATE cas SET value = 0, version = 0 WHERE TRUE`
 }
 
 down {
-  drop_ledger(type: exec) `DROP TABLE IF EXISTS ledger`
+  drop_ledger `DROP TABLE IF EXISTS ledger`
 
-  drop_account(type: exec) `DROP TABLE IF EXISTS account`
+  drop_account `DROP TABLE IF EXISTS account`
 
-  drop_oncall(type: exec) `DROP TABLE IF EXISTS oncall`
+  drop_oncall `DROP TABLE IF EXISTS oncall`
 
-  drop_counter(type: exec) `DROP TABLE IF EXISTS counter`
+  drop_counter `DROP TABLE IF EXISTS counter`
 
-  drop_blind_write(type: exec) `DROP TABLE IF EXISTS blind_write`
+  drop_blind_write `DROP TABLE IF EXISTS blind_write`
 
-  drop_cas(type: exec) `DROP TABLE IF EXISTS cas`
+  drop_cas `DROP TABLE IF EXISTS cas`
 }
 
 expect {

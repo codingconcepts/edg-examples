@@ -28,9 +28,9 @@ run {
 }
 
 deseed {
-  clear_olap_events(type: exec) `DELETE FROM olap_events`
+  clear_olap_events `DELETE FROM olap_events`
 }
 
 down {
-  drop_olap_events(type: exec) `DROP TABLE IF EXISTS olap_events`
+  drop_olap_events `DROP TABLE IF EXISTS olap_events`
 }

@@ -220,29 +220,29 @@ run {
 }
 
 deseed {
-  truncate_message(type: exec) `TRUNCATE TABLE message`
+  truncate_message `TRUNCATE TABLE message`
 
-  truncate_match(type: exec) `TRUNCATE TABLE match`
+  truncate_match `TRUNCATE TABLE match`
 
-  truncate_swipe(type: exec) `TRUNCATE TABLE swipe`
+  truncate_swipe `TRUNCATE TABLE swipe`
 
-  truncate_encounter(type: exec) `TRUNCATE TABLE encounter`
+  truncate_encounter `TRUNCATE TABLE encounter`
 
-  truncate_zone(type: exec) `TRUNCATE TABLE zone`
+  truncate_zone `TRUNCATE TABLE zone`
 
-  truncate_profile(type: exec) `TRUNCATE TABLE profile CASCADE`
+  truncate_profile `TRUNCATE TABLE profile CASCADE`
 }
 
 down {
-  drop_message(type: exec) `DROP TABLE IF EXISTS message`
+  drop_message `DROP TABLE IF EXISTS message`
 
-  drop_match(type: exec) `DROP TABLE IF EXISTS match`
+  drop_match `DROP TABLE IF EXISTS match`
 
-  drop_swipe(type: exec) `DROP TABLE IF EXISTS swipe`
+  drop_swipe `DROP TABLE IF EXISTS swipe`
 
-  drop_encounter(type: exec) `DROP TABLE IF EXISTS encounter`
+  drop_encounter `DROP TABLE IF EXISTS encounter`
 
-  drop_zone(type: exec) `DROP TABLE IF EXISTS zone`
+  drop_zone `DROP TABLE IF EXISTS zone`
 
-  drop_profile(type: exec) `DROP TABLE IF EXISTS profile`
+  drop_profile `DROP TABLE IF EXISTS profile`
 }

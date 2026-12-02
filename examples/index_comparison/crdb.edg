@@ -17,7 +17,7 @@ up {
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )`
 
-  create_index(type: exec) `CREATE INDEX IF NOT EXISTS idx_event_category ON event_indexed (category)`
+  create_index `CREATE INDEX IF NOT EXISTS idx_event_category ON event_indexed (category)`
 }
 
 seed {
@@ -50,15 +50,15 @@ run {
 }
 
 deseed {
-  truncate_event_indexed(type: exec) `TRUNCATE TABLE event_indexed`
+  truncate_event_indexed `TRUNCATE TABLE event_indexed`
 
-  truncate_event_unindexed(type: exec) `TRUNCATE TABLE event_unindexed`
+  truncate_event_unindexed `TRUNCATE TABLE event_unindexed`
 }
 
 down {
-  drop_event_indexed(type: exec) `DROP TABLE IF EXISTS event_indexed`
+  drop_event_indexed `DROP TABLE IF EXISTS event_indexed`
 
-  drop_event_unindexed(type: exec) `DROP TABLE IF EXISTS event_unindexed`
+  drop_event_unindexed `DROP TABLE IF EXISTS event_unindexed`
 }
 
 expect {

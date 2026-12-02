@@ -216,25 +216,25 @@ run {
 }
 
 deseed {
-  delete_call_forwarding(type: exec) `DELETE FROM call_forwarding WHERE TRUE`
+  delete_call_forwarding `DELETE FROM call_forwarding WHERE TRUE`
 
-  delete_special_facility(type: exec) `DELETE FROM special_facility WHERE TRUE`
+  delete_special_facility `DELETE FROM special_facility WHERE TRUE`
 
-  delete_access_info(type: exec) `DELETE FROM access_info WHERE TRUE`
+  delete_access_info `DELETE FROM access_info WHERE TRUE`
 
-  delete_subscriber(type: exec) `DELETE FROM subscriber WHERE TRUE`
+  delete_subscriber `DELETE FROM subscriber WHERE TRUE`
 }
 
 down {
-  drop_call_forwarding(type: exec) `DROP TABLE IF EXISTS call_forwarding`
+  drop_call_forwarding `DROP TABLE IF EXISTS call_forwarding`
 
-  drop_special_facility(type: exec) `DROP TABLE IF EXISTS special_facility`
+  drop_special_facility `DROP TABLE IF EXISTS special_facility`
 
-  drop_access_info(type: exec) `DROP TABLE IF EXISTS access_info`
+  drop_access_info `DROP TABLE IF EXISTS access_info`
 
-  drop_subscriber_index(type: exec) `DROP INDEX IF EXISTS idx_subscriber_sub_nbr`
+  drop_subscriber_index `DROP INDEX IF EXISTS idx_subscriber_sub_nbr`
 
-  drop_subscriber(type: exec) `DROP TABLE IF EXISTS subscriber`
+  drop_subscriber `DROP TABLE IF EXISTS subscriber`
 }
 
 expect {

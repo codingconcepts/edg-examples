@@ -181,7 +181,7 @@ run {
 }
 
 deseed {
-  truncate(type: exec) `TRUNCATE TABLE expr_demo`
+  truncate `TRUNCATE TABLE expr_demo`
 }
 
 down {

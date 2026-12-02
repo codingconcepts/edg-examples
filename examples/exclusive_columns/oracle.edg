@@ -33,7 +33,7 @@ seed {
 }
 
 deseed {
-  truncate_contact(type: exec) `TRUNCATE TABLE contact`
+  truncate_contact `TRUNCATE TABLE contact`
 }
 
 down {

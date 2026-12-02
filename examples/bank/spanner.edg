@@ -26,7 +26,7 @@ seed {
     ORDER BY c.id
     LIMIT $3
     OFFSET $1` (
-    batch(customers / batch_size, batch_size),
+    batch(ceil(customers / batch_size), batch_size),
     initial_balance,
     batch_size
   )
@@ -64,15 +64,15 @@ run {
 }
 
 deseed {
-  delete_account(type: exec) `DELETE FROM account WHERE TRUE`
+  delete_account `DELETE FROM account WHERE TRUE`
 
-  delete_customer(type: exec) `DELETE FROM customer WHERE TRUE`
+  delete_customer `DELETE FROM customer WHERE TRUE`
 }
 
 down {
-  drop_account(type: exec) `DROP TABLE IF EXISTS account`
+  drop_account `DROP TABLE IF EXISTS account`
 
-  drop_customer(type: exec) `DROP TABLE IF EXISTS customer`
+  drop_customer `DROP TABLE IF EXISTS customer`
 }
 
 expect {

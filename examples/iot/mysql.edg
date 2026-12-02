@@ -170,21 +170,21 @@ run {
 }
 
 deseed {
-  delete_alert(type: exec) `DELETE FROM alert`
+  delete_alert `DELETE FROM alert`
 
-  delete_reading(type: exec) `DELETE FROM reading`
+  delete_reading `DELETE FROM reading`
 
-  delete_sensor(type: exec) `DELETE FROM sensor`
+  delete_sensor `DELETE FROM sensor`
 
-  delete_device(type: exec) `DELETE FROM device`
+  delete_device `DELETE FROM device`
 }
 
 down {
-  drop_alert(type: exec) `DROP TABLE IF EXISTS alert`
+  drop_alert `DROP TABLE IF EXISTS alert`
 
-  drop_reading(type: exec) `DROP TABLE IF EXISTS reading`
+  drop_reading `DROP TABLE IF EXISTS reading`
 
-  drop_sensor(type: exec) `DROP TABLE IF EXISTS sensor`
+  drop_sensor `DROP TABLE IF EXISTS sensor`
 
-  drop_device(type: exec) `DROP TABLE IF EXISTS device`
+  drop_device `DROP TABLE IF EXISTS device`
 }

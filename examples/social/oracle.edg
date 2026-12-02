@@ -265,19 +265,19 @@ run {
 }
 
 deseed {
-  truncate_post_tag(type: exec) `TRUNCATE TABLE post_tag`
+  truncate_post_tag `TRUNCATE TABLE post_tag`
 
-  truncate_comment(type: exec) `TRUNCATE TABLE comment_`
+  truncate_comment `TRUNCATE TABLE comment_`
 
-  truncate_post_like(type: exec) `TRUNCATE TABLE post_like`
+  truncate_post_like `TRUNCATE TABLE post_like`
 
-  truncate_follow(type: exec) `TRUNCATE TABLE follow`
+  truncate_follow `TRUNCATE TABLE follow`
 
-  truncate_post(type: exec) `TRUNCATE TABLE post`
+  truncate_post `TRUNCATE TABLE post`
 
-  truncate_tag(type: exec) `TRUNCATE TABLE tag`
+  truncate_tag `TRUNCATE TABLE tag`
 
-  truncate_user_profile(type: exec) `TRUNCATE TABLE user_profile`
+  truncate_user_profile `TRUNCATE TABLE user_profile`
 }
 
 down {

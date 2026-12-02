@@ -81,13 +81,13 @@ seed {
 }
 
 deseed {
-  truncate_employees(type: exec) `TRUNCATE TABLE employees CASCADE`
+  truncate_employees `TRUNCATE TABLE employees CASCADE`
 
-  truncate_dependencies(type: exec) `TRUNCATE TABLE dependencies CASCADE`
+  truncate_dependencies `TRUNCATE TABLE dependencies CASCADE`
 }
 
 down {
-  drop_employees(type: exec) `DROP TABLE IF EXISTS employees`
+  drop_employees `DROP TABLE IF EXISTS employees`
 
-  drop_dependencies(type: exec) `DROP TABLE IF EXISTS dependencies`
+  drop_dependencies `DROP TABLE IF EXISTS dependencies`
 }

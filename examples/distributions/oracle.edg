@@ -106,7 +106,7 @@ run {
 }
 
 deseed {
-  truncate_distributions(type: exec) `TRUNCATE TABLE distributions`
+  truncate_distributions `TRUNCATE TABLE distributions`
 }
 
 down {

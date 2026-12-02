@@ -7,7 +7,7 @@ ref regions [
 ]
 
 up {
-  create_account(type: exec) `CREATE TABLE IF NOT EXISTS cgm_account (
+  create_account `CREATE TABLE IF NOT EXISTS cgm_account (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       region STRING NOT NULL,
       balance DECIMAL(12,2) NOT NULL
@@ -44,9 +44,9 @@ run {
 }
 
 deseed {
-  truncate_account(type: exec) `TRUNCATE TABLE cgm_account`
+  truncate_account `TRUNCATE TABLE cgm_account`
 }
 
 down {
-  drop_account(type: exec) `DROP TABLE IF EXISTS cgm_account`
+  drop_account `DROP TABLE IF EXISTS cgm_account`
 }

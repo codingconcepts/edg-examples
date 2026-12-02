@@ -2,14 +2,14 @@ let products = 20
 let reviews  = 50
 
 up {
-  create_product(type: exec) `CREATE TABLE IF NOT EXISTS product (
+  create_product `CREATE TABLE IF NOT EXISTS product (
       id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
       name VARCHAR(255) NOT NULL,
       price DECIMAL(10,2) NOT NULL DEFAULT 0,
       UNIQUE KEY uk_name (name)
     )`
 
-  create_review(type: exec) `CREATE TABLE IF NOT EXISTS review (
+  create_review `CREATE TABLE IF NOT EXISTS review (
       id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
       product_id CHAR(36) NOT NULL,
       rating INT NOT NULL,
@@ -43,13 +43,13 @@ seed {
 }
 
 deseed {
-  delete_review(type: exec) `DELETE FROM review`
+  delete_review `DELETE FROM review`
 
-  delete_product(type: exec) `DELETE FROM product`
+  delete_product `DELETE FROM product`
 }
 
 down {
-  drop_review(type: exec) `DROP TABLE IF EXISTS review`
+  drop_review `DROP TABLE IF EXISTS review`
 
-  drop_product(type: exec) `DROP TABLE IF EXISTS product`
+  drop_product `DROP TABLE IF EXISTS product`
 }

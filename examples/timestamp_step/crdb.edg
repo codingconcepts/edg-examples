@@ -42,13 +42,13 @@ run {
 }
 
 deseed {
-  truncate_events(type: exec) `TRUNCATE TABLE events`
+  truncate_events `TRUNCATE TABLE events`
 
-  truncate_metrics(type: exec) `TRUNCATE TABLE metrics`
+  truncate_metrics `TRUNCATE TABLE metrics`
 }
 
 down {
-  drop_events(type: exec) `DROP TABLE IF EXISTS events`
+  drop_events `DROP TABLE IF EXISTS events`
 
-  drop_metrics(type: exec) `DROP TABLE IF EXISTS metrics`
+  drop_metrics `DROP TABLE IF EXISTS metrics`
 }

@@ -8,7 +8,7 @@ object order {
 }
 
 up {
-  create_order(type: exec) `CREATE TABLE IF NOT EXISTS ``order`` (
+  create_order `CREATE TABLE IF NOT EXISTS ``order`` (
       id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
       email VARCHAR(255) NOT NULL,
       product VARCHAR(255) NOT NULL,
@@ -56,9 +56,9 @@ run {
 }
 
 deseed {
-  delete_order(type: exec) `DELETE FROM ``order```
+  delete_order `DELETE FROM ``order```
 }
 
 down {
-  drop_order(type: exec) `DROP TABLE IF EXISTS ``order```
+  drop_order `DROP TABLE IF EXISTS ``order```
 }

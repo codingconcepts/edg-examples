@@ -103,9 +103,9 @@ run {
 }
 
 deseed {
-  delete_distributions(type: exec) `DELETE FROM distributions`
+  delete_distributions `DELETE FROM distributions`
 }
 
 down {
-  drop_distributions(type: exec) `DROP TABLE IF EXISTS distributions`
+  drop_distributions `DROP TABLE IF EXISTS distributions`
 }

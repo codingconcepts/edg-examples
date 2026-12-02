@@ -3,10 +3,10 @@ let batch_size = int(coalesce(env_nil('BATCH_SIZE'), 100))
 let zipf_s     = float(coalesce(env_nil('ZIPF_S'), 1.2))
 
 up {
-  create_keyspace(type: exec) `CREATE KEYSPACE IF NOT EXISTS edg
+  create_keyspace `CREATE KEYSPACE IF NOT EXISTS edg
     WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}`
 
-  create_usertable(type: exec) `CREATE TABLE IF NOT EXISTS edg.usertable (
+  create_usertable `CREATE TABLE IF NOT EXISTS edg.usertable (
       ycsb_key TEXT PRIMARY KEY,
       field0 TEXT,
       field1 TEXT,
@@ -40,8 +40,11 @@ seed {
 }
 
 weights {
-  read   = 50
-  update = 50
+  read              = 50
+  update            = 30
+  scan              = 10
+  insert            = 5
+  read_modify_write = 5
 }
 
 run {
@@ -80,13 +83,13 @@ run {
 }
 
 deseed {
-  truncate_usertable(type: exec) `TRUNCATE edg.usertable`
+  truncate_usertable `TRUNCATE edg.usertable`
 }
 
 down {
-  drop_usertable(type: exec) `DROP TABLE IF EXISTS edg.usertable`
+  drop_usertable `DROP TABLE IF EXISTS edg.usertable`
 
-  drop_keyspace(type: exec) `DROP KEYSPACE IF EXISTS edg`
+  drop_keyspace `DROP KEYSPACE IF EXISTS edg`
 }
 
 expect {

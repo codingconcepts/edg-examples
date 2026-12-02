@@ -34,13 +34,13 @@ seed {
 }
 
 deseed {
-  truncate_review(type: exec) `TRUNCATE TABLE review`
+  truncate_review `TRUNCATE TABLE review`
 
-  truncate_product(type: exec) `TRUNCATE TABLE product CASCADE`
+  truncate_product `TRUNCATE TABLE product CASCADE`
 }
 
 down {
-  drop_review(type: exec) `DROP TABLE IF EXISTS review`
+  drop_review `DROP TABLE IF EXISTS review`
 
-  drop_product(type: exec) `DROP TABLE IF EXISTS product`
+  drop_product `DROP TABLE IF EXISTS product`
 }

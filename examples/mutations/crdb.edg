@@ -1,12 +1,12 @@
 let customers = 200
 
 up {
-  create_customer(type: exec) `CREATE TABLE IF NOT EXISTS customer (
+  create_customer `CREATE TABLE IF NOT EXISTS customer (
       id    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       email STRING NOT NULL UNIQUE
     )`
 
-  create_account(type: exec) `CREATE TABLE IF NOT EXISTS account (
+  create_account `CREATE TABLE IF NOT EXISTS account (
       id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       customer_id UUID NOT NULL REFERENCES customer(id),
       balance     DECIMAL(12,2) NOT NULL CHECK (balance >= 0)
@@ -16,7 +16,7 @@ up {
 seed {
   insert_customer(type: exec_batch, count: customers, size: 100)
     `INSERT INTO customer (email) __values__` (
-      uniq(gen('email'))
+      uniq("gen('email')")
     )
 }
 
@@ -45,15 +45,15 @@ run {
 }
 
 deseed {
-  clean_account(type: exec) `TRUNCATE TABLE account CASCADE`
+  clean_account `TRUNCATE TABLE account CASCADE`
 
-  clean_customer(type: exec) `TRUNCATE TABLE customer CASCADE`
+  clean_customer `TRUNCATE TABLE customer CASCADE`
 }
 
 down {
-  drop_account(type: exec) `DROP TABLE IF EXISTS account`
+  drop_account `DROP TABLE IF EXISTS account`
 
-  drop_customer(type: exec) `DROP TABLE IF EXISTS customer`
+  drop_customer `DROP TABLE IF EXISTS customer`
 }
 
 expect {

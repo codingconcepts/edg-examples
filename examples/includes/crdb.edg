@@ -13,7 +13,7 @@ seed {
     ORDER BY c.id
     OFFSET $1::INT * $3::INT
     LIMIT $3::INT` (
-    batch(customers / batch_size),
+    batch(ceil(customers / batch_size)),
     initial_balance,
     batch_size
   )
@@ -29,7 +29,7 @@ init {
 }
 
 deseed {
-  truncate_account(type: exec) `TRUNCATE TABLE account CASCADE`
+  truncate_account `TRUNCATE TABLE account CASCADE`
 
-  truncate_customer(type: exec) `TRUNCATE TABLE customer CASCADE`
+  truncate_customer `TRUNCATE TABLE customer CASCADE`
 }

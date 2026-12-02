@@ -39,13 +39,13 @@ seed {
 }
 
 deseed {
-  truncate_line_item(type: exec) `TRUNCATE TABLE line_item CASCADE`
+  truncate_line_item `TRUNCATE TABLE line_item CASCADE`
 
-  truncate_invoice(type: exec) `TRUNCATE TABLE invoice CASCADE`
+  truncate_invoice `TRUNCATE TABLE invoice CASCADE`
 }
 
 down {
-  drop_line_item(type: exec) `DROP TABLE IF EXISTS line_item`
+  drop_line_item `DROP TABLE IF EXISTS line_item`
 
-  drop_invoice(type: exec) `DROP TABLE IF EXISTS invoice`
+  drop_invoice `DROP TABLE IF EXISTS invoice`
 }

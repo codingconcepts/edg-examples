@@ -109,13 +109,13 @@ run {
 }
 
 deseed {
-  delete_reaction(type: exec) `DELETE FROM reaction`
+  delete_reaction `DELETE FROM reaction`
 
-  delete_comment(type: exec) `DELETE FROM comment_log`
+  delete_comment `DELETE FROM comment_log`
 
-  delete_video(type: exec) `DELETE FROM video`
+  delete_video `DELETE FROM video`
 
-  delete_post(type: exec) `DELETE FROM post`
+  delete_post `DELETE FROM post`
 }
 
 down {

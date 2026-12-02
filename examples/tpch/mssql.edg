@@ -239,7 +239,7 @@ seed {
     FROM orders o
     WHERE o.o_orderkey > $1 * $2
       AND o.o_orderkey <= ($1 + 1) * $2` (
-    batch(orders / batch_size),
+    batch(ceil(orders / batch_size)),
     batch_size,
     parts,
     suppliers
@@ -311,39 +311,39 @@ run {
 }
 
 deseed {
-  delete_lineitem(type: exec) `DELETE FROM lineitem`
+  delete_lineitem `DELETE FROM lineitem`
 
-  delete_orders(type: exec) `DELETE FROM orders`
+  delete_orders `DELETE FROM orders`
 
-  delete_partsupp(type: exec) `DELETE FROM partsupp`
+  delete_partsupp `DELETE FROM partsupp`
 
-  delete_customer(type: exec) `DELETE FROM customer`
+  delete_customer `DELETE FROM customer`
 
-  delete_part(type: exec) `DELETE FROM part`
+  delete_part `DELETE FROM part`
 
-  delete_supplier(type: exec) `DELETE FROM supplier`
+  delete_supplier `DELETE FROM supplier`
 
-  delete_nation(type: exec) `DELETE FROM nation`
+  delete_nation `DELETE FROM nation`
 
-  delete_region(type: exec) `DELETE FROM region`
+  delete_region `DELETE FROM region`
 }
 
 down {
-  drop_lineitem(type: exec) `DROP TABLE IF EXISTS lineitem`
+  drop_lineitem `DROP TABLE IF EXISTS lineitem`
 
-  drop_orders(type: exec) `DROP TABLE IF EXISTS orders`
+  drop_orders `DROP TABLE IF EXISTS orders`
 
-  drop_partsupp(type: exec) `DROP TABLE IF EXISTS partsupp`
+  drop_partsupp `DROP TABLE IF EXISTS partsupp`
 
-  drop_customer(type: exec) `DROP TABLE IF EXISTS customer`
+  drop_customer `DROP TABLE IF EXISTS customer`
 
-  drop_part(type: exec) `DROP TABLE IF EXISTS part`
+  drop_part `DROP TABLE IF EXISTS part`
 
-  drop_supplier(type: exec) `DROP TABLE IF EXISTS supplier`
+  drop_supplier `DROP TABLE IF EXISTS supplier`
 
-  drop_nation(type: exec) `DROP TABLE IF EXISTS nation`
+  drop_nation `DROP TABLE IF EXISTS nation`
 
-  drop_region(type: exec) `DROP TABLE IF EXISTS region`
+  drop_region `DROP TABLE IF EXISTS region`
 }
 
 expect {

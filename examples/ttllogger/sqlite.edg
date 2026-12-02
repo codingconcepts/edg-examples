@@ -54,11 +54,11 @@ run {
 }
 
 deseed {
-  delete_events(type: exec) `DELETE FROM events`
+  delete_events `DELETE FROM events`
 }
 
 down {
-  drop_events(type: exec) `DROP TABLE IF EXISTS events`
+  drop_events `DROP TABLE IF EXISTS events`
 }
 
 expect {

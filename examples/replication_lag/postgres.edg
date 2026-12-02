@@ -179,9 +179,9 @@ run {
 # end, and a run left to repeat would start from whatever the last one
 # left behind.
 down {
-  drop_filler(target: primary, type: exec) `DROP TABLE IF EXISTS wal_filler`
+  drop_filler(target: primary) `DROP TABLE IF EXISTS wal_filler`
 
-  drop_probe(target: primary, type: exec) `DROP TABLE IF EXISTS ryw_probe`
+  drop_probe(target: primary) `DROP TABLE IF EXISTS ryw_probe`
 }
 
 # An isolated stage prefixes every row it reports, so the metric is

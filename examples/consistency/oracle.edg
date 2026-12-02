@@ -170,17 +170,17 @@ run {
 }
 
 deseed {
-  truncate_ledger(type: exec) `TRUNCATE TABLE ledger`
+  truncate_ledger `TRUNCATE TABLE ledger`
 
-  reset_accounts(type: exec) `UPDATE account SET balance = $1, version = 0` (initial_balance)
+  reset_accounts `UPDATE account SET balance = $1, version = 0` (initial_balance)
 
-  reset_counters(type: exec) `UPDATE counter SET value = 0`
+  reset_counters `UPDATE counter SET value = 0`
 
-  reset_oncall(type: exec) `UPDATE oncall SET on_duty = 1`
+  reset_oncall `UPDATE oncall SET on_duty = 1`
 
-  reset_blind_write(type: exec) `UPDATE blind_write SET value = 0`
+  reset_blind_write `UPDATE blind_write SET value = 0`
 
-  reset_cas(type: exec) `UPDATE cas SET value = 0, version = 0`
+  reset_cas `UPDATE cas SET value = 0, version = 0`
 }
 
 down {

@@ -63,17 +63,17 @@ run {
 }
 
 deseed {
-  truncate_c(type: exec) `TRUNCATE TABLE c`
+  truncate_c `TRUNCATE TABLE c`
 
-  truncate_b(type: exec) `TRUNCATE TABLE b`
+  truncate_b `TRUNCATE TABLE b`
 
-  truncate_a(type: exec) `TRUNCATE TABLE a CASCADE`
+  truncate_a `TRUNCATE TABLE a CASCADE`
 }
 
 down {
-  drop_c(type: exec) `DROP TABLE IF EXISTS c`
+  drop_c `DROP TABLE IF EXISTS c`
 
-  drop_b(type: exec) `DROP TABLE IF EXISTS b`
+  drop_b `DROP TABLE IF EXISTS b`
 
-  drop_a(type: exec) `DROP TABLE IF EXISTS a`
+  drop_a `DROP TABLE IF EXISTS a`
 }

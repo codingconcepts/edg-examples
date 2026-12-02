@@ -197,33 +197,33 @@ run {
 }
 
 deseed {
-  truncate_review(type: exec) `TRUNCATE TABLE review`
+  truncate_review `TRUNCATE TABLE review`
 
-  truncate_order_item(type: exec) `TRUNCATE TABLE order_item`
+  truncate_order_item `TRUNCATE TABLE order_item`
 
-  truncate_purchase_order(type: exec) `TRUNCATE TABLE purchase_order`
+  truncate_purchase_order `TRUNCATE TABLE purchase_order`
 
-  truncate_cart_item(type: exec) `TRUNCATE TABLE cart_item`
+  truncate_cart_item `TRUNCATE TABLE cart_item`
 
-  truncate_customer(type: exec) `TRUNCATE TABLE customer CASCADE`
+  truncate_customer `TRUNCATE TABLE customer CASCADE`
 
-  truncate_product(type: exec) `TRUNCATE TABLE product CASCADE`
+  truncate_product `TRUNCATE TABLE product CASCADE`
 
-  truncate_category(type: exec) `TRUNCATE TABLE category CASCADE`
+  truncate_category `TRUNCATE TABLE category CASCADE`
 }
 
 down {
-  drop_review(type: exec) `DROP TABLE IF EXISTS review`
+  drop_review `DROP TABLE IF EXISTS review`
 
-  drop_order_item(type: exec) `DROP TABLE IF EXISTS order_item`
+  drop_order_item `DROP TABLE IF EXISTS order_item`
 
-  drop_purchase_order(type: exec) `DROP TABLE IF EXISTS purchase_order`
+  drop_purchase_order `DROP TABLE IF EXISTS purchase_order`
 
-  drop_cart_item(type: exec) `DROP TABLE IF EXISTS cart_item`
+  drop_cart_item `DROP TABLE IF EXISTS cart_item`
 
-  drop_customer(type: exec) `DROP TABLE IF EXISTS customer`
+  drop_customer `DROP TABLE IF EXISTS customer`
 
-  drop_product(type: exec) `DROP TABLE IF EXISTS product`
+  drop_product `DROP TABLE IF EXISTS product`
 
-  drop_category(type: exec) `DROP TABLE IF EXISTS category`
+  drop_category `DROP TABLE IF EXISTS category`
 }

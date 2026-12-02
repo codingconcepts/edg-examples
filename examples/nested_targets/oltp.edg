@@ -29,9 +29,9 @@ run {
 }
 
 deseed {
-  clear_oltp_users(type: exec) `DELETE FROM oltp_users`
+  clear_oltp_users `DELETE FROM oltp_users`
 }
 
 down {
-  drop_oltp_users(type: exec) `DROP TABLE IF EXISTS oltp_users`
+  drop_oltp_users `DROP TABLE IF EXISTS oltp_users`
 }

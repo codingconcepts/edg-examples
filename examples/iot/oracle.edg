@@ -206,13 +206,13 @@ run {
 }
 
 deseed {
-  truncate_alert(type: exec) `TRUNCATE TABLE alert`
+  truncate_alert `TRUNCATE TABLE alert`
 
-  truncate_reading(type: exec) `TRUNCATE TABLE reading`
+  truncate_reading `TRUNCATE TABLE reading`
 
-  truncate_sensor(type: exec) `TRUNCATE TABLE sensor`
+  truncate_sensor `TRUNCATE TABLE sensor`
 
-  truncate_device(type: exec) `TRUNCATE TABLE device`
+  truncate_device `TRUNCATE TABLE device`
 }
 
 down {

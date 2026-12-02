@@ -30,13 +30,13 @@ seed {
 }
 
 deseed {
-  truncate_orders(type: exec) `TRUNCATE TABLE orders CASCADE`
+  truncate_orders `TRUNCATE TABLE orders CASCADE`
 
-  truncate_customers(type: exec) `TRUNCATE TABLE customer CASCADE`
+  truncate_customers `TRUNCATE TABLE customer CASCADE`
 }
 
 down {
-  drop_orders(type: exec) `DROP TABLE IF EXISTS orders`
+  drop_orders `DROP TABLE IF EXISTS orders`
 
-  drop_customers(type: exec) `DROP TABLE IF EXISTS customer`
+  drop_customers `DROP TABLE IF EXISTS customer`
 }

@@ -43,11 +43,11 @@ run {
 }
 
 deseed {
-  truncate_events(type: exec) `TRUNCATE TABLE events`
+  truncate_events `TRUNCATE TABLE events`
 }
 
 down {
-  drop_events(type: exec) `DROP TABLE IF EXISTS events`
+  drop_events `DROP TABLE IF EXISTS events`
 }
 
 expect {

@@ -91,9 +91,9 @@ run {
 }
 
 deseed {
-  truncate_article(type: exec) `TRUNCATE TABLE article`
+  truncate_article `TRUNCATE TABLE article`
 }
 
 down {
-  drop_article(type: exec) `DROP TABLE IF EXISTS article`
+  drop_article `DROP TABLE IF EXISTS article`
 }

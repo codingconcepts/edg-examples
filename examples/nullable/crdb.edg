@@ -22,9 +22,9 @@ seed {
 }
 
 deseed {
-  truncate_user(type: exec) `TRUNCATE TABLE "user"`
+  truncate_user `TRUNCATE TABLE "user"`
 }
 
 down {
-  drop_user(type: exec) `DROP TABLE IF EXISTS "user"`
+  drop_user `DROP TABLE IF EXISTS "user"`
 }

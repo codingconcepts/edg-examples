@@ -23,9 +23,9 @@ seed {
 }
 
 deseed {
-  delete_user(type: exec) `DELETE FROM [user]`
+  delete_user `DELETE FROM [user]`
 }
 
 down {
-  drop_user(type: exec) `DROP TABLE IF EXISTS [user]`
+  drop_user `DROP TABLE IF EXISTS [user]`
 }

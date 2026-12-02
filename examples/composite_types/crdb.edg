@@ -5,12 +5,12 @@ let batch_size = 10
 seq product_id(start: 1, step: 1)
 
 up {
-  create_amount_type(type: exec) `CREATE TYPE IF NOT EXISTS amount AS (
+  create_amount_type `CREATE TYPE IF NOT EXISTS amount AS (
       val DECIMAL,
       currency STRING
     )`
 
-  create_dimensions_type(type: exec) `CREATE TYPE IF NOT EXISTS dimensions AS (
+  create_dimensions_type `CREATE TYPE IF NOT EXISTS dimensions AS (
       length DECIMAL,
       width DECIMAL,
       height DECIMAL,
@@ -126,17 +126,17 @@ run {
 }
 
 deseed {
-  truncate_order(type: exec) `TRUNCATE TABLE "order"`
+  truncate_order `TRUNCATE TABLE "order"`
 
-  truncate_product(type: exec) `TRUNCATE TABLE product CASCADE`
+  truncate_product `TRUNCATE TABLE product CASCADE`
 }
 
 down {
-  drop_order(type: exec) `DROP TABLE IF EXISTS "order"`
+  drop_order `DROP TABLE IF EXISTS "order"`
 
-  drop_product(type: exec) `DROP TABLE IF EXISTS product`
+  drop_product `DROP TABLE IF EXISTS product`
 
-  drop_dimensions_type(type: exec) `DROP TYPE IF EXISTS dimensions`
+  drop_dimensions_type `DROP TYPE IF EXISTS dimensions`
 
-  drop_amount_type(type: exec) `DROP TYPE IF EXISTS amount`
+  drop_amount_type `DROP TYPE IF EXISTS amount`
 }

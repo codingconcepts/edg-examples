@@ -46,13 +46,13 @@ seed {
 }
 
 deseed {
-  delete_line_item(type: exec) `DELETE FROM line_item`
+  delete_line_item `DELETE FROM line_item`
 
-  delete_invoice(type: exec) `DELETE FROM invoice`
+  delete_invoice `DELETE FROM invoice`
 }
 
 down {
-  drop_line_item(type: exec) `DROP TABLE IF EXISTS line_item`
+  drop_line_item `DROP TABLE IF EXISTS line_item`
 
-  drop_invoice(type: exec) `DROP TABLE IF EXISTS invoice`
+  drop_invoice `DROP TABLE IF EXISTS invoice`
 }

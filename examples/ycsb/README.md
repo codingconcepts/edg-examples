@@ -1,15 +1,25 @@
 # YCSB
 
-A Yahoo! Cloud Serving Benchmark implementation with all 6 workload profiles (A-F) using Zipfian key distribution. Switch between profiles by changing `run_weights` in the config.
+A Yahoo! Cloud Serving Benchmark implementation using Zipfian key distribution. Every YCSB operation (`read`, `update`, `insert`, `scan`, `read_modify_write`) is defined in each config, and the shipped `weights` block runs a mix of all five:
 
-Workload profiles:
+```
+weights {
+  read              = 50
+  update            = 30
+  scan              = 10
+  insert            = 5
+  read_modify_write = 5
+}
+```
 
-- **A** - Update heavy: 50% read, 50% update
-- **B** - Read mostly: 95% read, 5% update
-- **C** - Read only: 100% read
-- **D** - Read latest: 95% read, 5% insert
-- **E** - Short ranges: 95% scan, 5% insert
-- **F** - Read-modify-write: 50% read, 50% read-modify-write
+To run a canonical workload profile instead, replace the `weights` block with one of these. Operations left out of `weights` are never selected:
+
+- **A** - Update heavy: `read = 50`, `update = 50`
+- **B** - Read mostly: `read = 95`, `update = 5`
+- **C** - Read only: `read = 100`
+- **D** - Read latest: `read = 95`, `insert = 5`
+- **E** - Short ranges: `scan = 95`, `insert = 5`
+- **F** - Read-modify-write: `read = 50`, `read_modify_write = 50`
 
 ## Parameters
 

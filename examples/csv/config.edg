@@ -5,7 +5,7 @@ let customers = 10
 seq customer_id(start: 1, step: 1)
 
 up {
-  create_customer(type: exec) `CREATE TABLE IF NOT EXISTS customer (
+  create_customer `CREATE TABLE IF NOT EXISTS customer (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       email STRING NOT NULL,
       region STRING NOT NULL,
@@ -25,9 +25,9 @@ seed {
 }
 
 deseed {
-  truncate_customer(type: exec) `TRUNCATE TABLE customer CASCADE`
+  truncate_customer `TRUNCATE TABLE customer CASCADE`
 }
 
 down {
-  drop_customer(type: exec) `DROP TABLE IF EXISTS customer`
+  drop_customer `DROP TABLE IF EXISTS customer`
 }

@@ -130,21 +130,21 @@ run {
 }
 
 deseed {
-  delete_order_item(type: exec) `DELETE FROM order_item`
+  delete_order_item `DELETE FROM order_item`
 
-  delete_purchase_order(type: exec) `DELETE FROM purchase_order`
+  delete_purchase_order `DELETE FROM purchase_order`
 
-  delete_product(type: exec) `DELETE FROM product`
+  delete_product `DELETE FROM product`
 
-  delete_customer(type: exec) `DELETE FROM customer`
+  delete_customer `DELETE FROM customer`
 }
 
 down {
-  drop_order_item(type: exec) `DROP TABLE IF EXISTS order_item`
+  drop_order_item `DROP TABLE IF EXISTS order_item`
 
-  drop_purchase_order(type: exec) `DROP TABLE IF EXISTS purchase_order`
+  drop_purchase_order `DROP TABLE IF EXISTS purchase_order`
 
-  drop_product(type: exec) `DROP TABLE IF EXISTS product`
+  drop_product `DROP TABLE IF EXISTS product`
 
-  drop_customer(type: exec) `DROP TABLE IF EXISTS customer`
+  drop_customer `DROP TABLE IF EXISTS customer`
 }

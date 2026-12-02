@@ -29,11 +29,11 @@ run {
 }
 
 deseed {
-  delete_sbtest1(type: exec) `DELETE FROM sbtest1`
+  delete_sbtest1 `DELETE FROM sbtest1`
 }
 
 down {
-  drop_sbtest1(type: exec) `DROP TABLE IF EXISTS sbtest1`
+  drop_sbtest1 `DROP TABLE IF EXISTS sbtest1`
 }
 
 expect {

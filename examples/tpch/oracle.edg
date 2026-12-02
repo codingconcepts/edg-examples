@@ -238,7 +238,7 @@ seed {
     FROM orders o
     WHERE o.o_orderkey > $1 * $2
       AND o.o_orderkey <= ($1 + 1) * $2` (
-    batch(orders / batch_size),
+    batch(ceil(orders / batch_size)),
     batch_size,
     parts,
     suppliers
@@ -309,21 +309,21 @@ run {
 }
 
 deseed {
-  truncate_lineitem(type: exec) `TRUNCATE TABLE lineitem`
+  truncate_lineitem `TRUNCATE TABLE lineitem`
 
-  truncate_orders(type: exec) `TRUNCATE TABLE orders`
+  truncate_orders `TRUNCATE TABLE orders`
 
-  truncate_partsupp(type: exec) `TRUNCATE TABLE partsupp`
+  truncate_partsupp `TRUNCATE TABLE partsupp`
 
-  truncate_customer(type: exec) `TRUNCATE TABLE customer`
+  truncate_customer `TRUNCATE TABLE customer`
 
-  truncate_part(type: exec) `TRUNCATE TABLE part`
+  truncate_part `TRUNCATE TABLE part`
 
-  truncate_supplier(type: exec) `TRUNCATE TABLE supplier`
+  truncate_supplier `TRUNCATE TABLE supplier`
 
-  truncate_nation(type: exec) `TRUNCATE TABLE nation`
+  truncate_nation `TRUNCATE TABLE nation`
 
-  truncate_region(type: exec) `TRUNCATE TABLE region`
+  truncate_region `TRUNCATE TABLE region`
 }
 
 down {

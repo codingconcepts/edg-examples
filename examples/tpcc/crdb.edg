@@ -639,43 +639,43 @@ run {
 }
 
 deseed {
-  truncate_order_line(type: exec) `TRUNCATE TABLE order_line CASCADE`
+  truncate_order_line `TRUNCATE TABLE order_line CASCADE`
 
-  truncate_new_order(type: exec) `TRUNCATE TABLE new_order CASCADE`
+  truncate_new_order `TRUNCATE TABLE new_order CASCADE`
 
-  truncate_oorder(type: exec) `TRUNCATE TABLE oorder CASCADE`
+  truncate_oorder `TRUNCATE TABLE oorder CASCADE`
 
-  truncate_history(type: exec) `TRUNCATE TABLE history CASCADE`
+  truncate_history `TRUNCATE TABLE history CASCADE`
 
-  truncate_stock(type: exec) `TRUNCATE TABLE stock CASCADE`
+  truncate_stock `TRUNCATE TABLE stock CASCADE`
 
-  truncate_customer(type: exec) `TRUNCATE TABLE customer CASCADE`
+  truncate_customer `TRUNCATE TABLE customer CASCADE`
 
-  truncate_district(type: exec) `TRUNCATE TABLE district CASCADE`
+  truncate_district `TRUNCATE TABLE district CASCADE`
 
-  truncate_warehouse(type: exec) `TRUNCATE TABLE warehouse CASCADE`
+  truncate_warehouse `TRUNCATE TABLE warehouse CASCADE`
 
-  truncate_item(type: exec) `TRUNCATE TABLE item CASCADE`
+  truncate_item `TRUNCATE TABLE item CASCADE`
 }
 
 down {
-  drop_order_line(type: exec) `DROP TABLE IF EXISTS order_line`
+  drop_order_line `DROP TABLE IF EXISTS order_line`
 
-  drop_new_order(type: exec) `DROP TABLE IF EXISTS new_order`
+  drop_new_order `DROP TABLE IF EXISTS new_order`
 
-  drop_oorder(type: exec) `DROP TABLE IF EXISTS oorder`
+  drop_oorder `DROP TABLE IF EXISTS oorder`
 
-  drop_history(type: exec) `DROP TABLE IF EXISTS history`
+  drop_history `DROP TABLE IF EXISTS history`
 
-  drop_stock(type: exec) `DROP TABLE IF EXISTS stock`
+  drop_stock `DROP TABLE IF EXISTS stock`
 
-  drop_customer(type: exec) `DROP TABLE IF EXISTS customer`
+  drop_customer `DROP TABLE IF EXISTS customer`
 
-  drop_district(type: exec) `DROP TABLE IF EXISTS district`
+  drop_district `DROP TABLE IF EXISTS district`
 
-  drop_warehouse(type: exec) `DROP TABLE IF EXISTS warehouse`
+  drop_warehouse `DROP TABLE IF EXISTS warehouse`
 
-  drop_item(type: exec) `DROP TABLE IF EXISTS item`
+  drop_item `DROP TABLE IF EXISTS item`
 }
 
 expect {

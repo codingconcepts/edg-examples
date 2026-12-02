@@ -89,11 +89,11 @@ run {
 }
 
 deseed {
-  truncate_c(type: exec) `TRUNCATE TABLE c`
+  truncate_c `TRUNCATE TABLE c`
 
-  truncate_b(type: exec) `TRUNCATE TABLE b`
+  truncate_b `TRUNCATE TABLE b`
 
-  truncate_a(type: exec) `TRUNCATE TABLE a`
+  truncate_a `TRUNCATE TABLE a`
 }
 
 down {

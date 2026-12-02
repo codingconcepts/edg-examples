@@ -49,9 +49,9 @@ run {
 }
 
 deseed {
-  truncate_product(type: exec) `TRUNCATE TABLE product`
+  truncate_product `TRUNCATE TABLE product`
 }
 
 down {
-  drop_product(type: exec) `DROP TABLE IF EXISTS product`
+  drop_product `DROP TABLE IF EXISTS product`
 }

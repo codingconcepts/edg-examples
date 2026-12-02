@@ -8,15 +8,15 @@ let reservations_per_flight = int(coalesce(env_nil('RESERVATIONS_PER_FLIGHT'), 1
 let batch_size              = int(coalesce(env_nil('BATCH_SIZE'), 100))
 
 up {
-  create_keyspace(type: exec) `CREATE KEYSPACE IF NOT EXISTS edg
+  create_keyspace `CREATE KEYSPACE IF NOT EXISTS edg
     WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}`
 
-  create_country(type: exec) `CREATE TABLE IF NOT EXISTS edg.country (
+  create_country `CREATE TABLE IF NOT EXISTS edg.country (
       co_id INT PRIMARY KEY,
       co_name TEXT
     )`
 
-  create_airport(type: exec) `CREATE TABLE IF NOT EXISTS edg.airport (
+  create_airport `CREATE TABLE IF NOT EXISTS edg.airport (
       ap_id INT PRIMARY KEY,
       ap_code TEXT,
       ap_name TEXT,
@@ -24,13 +24,13 @@ up {
       ap_co_id INT
     )`
 
-  create_airline(type: exec) `CREATE TABLE IF NOT EXISTS edg.airline (
+  create_airline `CREATE TABLE IF NOT EXISTS edg.airline (
       al_id INT PRIMARY KEY,
       al_iata_code TEXT,
       al_name TEXT
     )`
 
-  create_customer(type: exec) `CREATE TABLE IF NOT EXISTS edg.customer (
+  create_customer `CREATE TABLE IF NOT EXISTS edg.customer (
       c_id INT PRIMARY KEY,
       c_base_ap_id INT,
       c_balance DECIMAL,
@@ -40,7 +40,7 @@ up {
       c_iattr01 INT
     )`
 
-  create_flight(type: exec) `CREATE TABLE IF NOT EXISTS edg.flight (
+  create_flight `CREATE TABLE IF NOT EXISTS edg.flight (
       f_id INT,
       f_al_id INT,
       f_depart_ap_id INT,
@@ -53,7 +53,7 @@ up {
       PRIMARY KEY ((f_depart_ap_id), f_id)
     )`
 
-  create_flight_by_id(type: exec) `CREATE TABLE IF NOT EXISTS edg.flight_by_id (
+  create_flight_by_id `CREATE TABLE IF NOT EXISTS edg.flight_by_id (
       f_id INT PRIMARY KEY,
       f_depart_ap_id INT,
       f_seats_total INT,
@@ -61,7 +61,7 @@ up {
       f_base_price DECIMAL
     )`
 
-  create_reservation(type: exec) `CREATE TABLE IF NOT EXISTS edg.reservation (
+  create_reservation `CREATE TABLE IF NOT EXISTS edg.reservation (
       r_id UUID,
       r_c_id INT,
       r_f_id INT,
@@ -207,37 +207,37 @@ run {
 }
 
 deseed {
-  truncate_reservation(type: exec) `TRUNCATE edg.reservation`
+  truncate_reservation `TRUNCATE edg.reservation`
 
-  truncate_flight_by_id(type: exec) `TRUNCATE edg.flight_by_id`
+  truncate_flight_by_id `TRUNCATE edg.flight_by_id`
 
-  truncate_flight(type: exec) `TRUNCATE edg.flight`
+  truncate_flight `TRUNCATE edg.flight`
 
-  truncate_customer(type: exec) `TRUNCATE edg.customer`
+  truncate_customer `TRUNCATE edg.customer`
 
-  truncate_airline(type: exec) `TRUNCATE edg.airline`
+  truncate_airline `TRUNCATE edg.airline`
 
-  truncate_airport(type: exec) `TRUNCATE edg.airport`
+  truncate_airport `TRUNCATE edg.airport`
 
-  truncate_country(type: exec) `TRUNCATE edg.country`
+  truncate_country `TRUNCATE edg.country`
 }
 
 down {
-  drop_reservation(type: exec) `DROP TABLE IF EXISTS edg.reservation`
+  drop_reservation `DROP TABLE IF EXISTS edg.reservation`
 
-  drop_flight_by_id(type: exec) `DROP TABLE IF EXISTS edg.flight_by_id`
+  drop_flight_by_id `DROP TABLE IF EXISTS edg.flight_by_id`
 
-  drop_flight(type: exec) `DROP TABLE IF EXISTS edg.flight`
+  drop_flight `DROP TABLE IF EXISTS edg.flight`
 
-  drop_customer(type: exec) `DROP TABLE IF EXISTS edg.customer`
+  drop_customer `DROP TABLE IF EXISTS edg.customer`
 
-  drop_airline(type: exec) `DROP TABLE IF EXISTS edg.airline`
+  drop_airline `DROP TABLE IF EXISTS edg.airline`
 
-  drop_airport(type: exec) `DROP TABLE IF EXISTS edg.airport`
+  drop_airport `DROP TABLE IF EXISTS edg.airport`
 
-  drop_country(type: exec) `DROP TABLE IF EXISTS edg.country`
+  drop_country `DROP TABLE IF EXISTS edg.country`
 
-  drop_keyspace(type: exec) `DROP KEYSPACE IF EXISTS edg`
+  drop_keyspace `DROP KEYSPACE IF EXISTS edg`
 }
 
 expect {

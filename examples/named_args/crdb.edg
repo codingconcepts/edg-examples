@@ -7,7 +7,7 @@ ref regions [
 ]
 
 up {
-  create_order(type: exec) `CREATE TABLE IF NOT EXISTS named_args_order (
+  create_order `CREATE TABLE IF NOT EXISTS named_args_order (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       email STRING NOT NULL,
       region STRING NOT NULL,
@@ -39,9 +39,9 @@ run {
 }
 
 deseed {
-  truncate_order(type: exec) `TRUNCATE TABLE named_args_order`
+  truncate_order `TRUNCATE TABLE named_args_order`
 }
 
 down {
-  drop_order(type: exec) `DROP TABLE IF EXISTS named_args_order`
+  drop_order `DROP TABLE IF EXISTS named_args_order`
 }

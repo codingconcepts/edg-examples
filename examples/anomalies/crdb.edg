@@ -92,19 +92,19 @@ run {
 }
 
 deseed {
-  truncate_on_call(type: exec) `TRUNCATE TABLE on_call`
+  truncate_on_call `TRUNCATE TABLE on_call`
 
-  truncate_account(type: exec) `TRUNCATE TABLE account`
+  truncate_account `TRUNCATE TABLE account`
 
-  truncate_counter(type: exec) `TRUNCATE TABLE counter`
+  truncate_counter `TRUNCATE TABLE counter`
 }
 
 down {
-  drop_on_call(type: exec) `DROP TABLE IF EXISTS on_call`
+  drop_on_call `DROP TABLE IF EXISTS on_call`
 
-  drop_account(type: exec) `DROP TABLE IF EXISTS account`
+  drop_account `DROP TABLE IF EXISTS account`
 
-  drop_counter(type: exec) `DROP TABLE IF EXISTS counter`
+  drop_counter `DROP TABLE IF EXISTS counter`
 }
 
 expect {

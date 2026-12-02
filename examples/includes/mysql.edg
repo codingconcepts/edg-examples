@@ -12,7 +12,7 @@ seed {
     FROM customer c
     ORDER BY c.id
     LIMIT $3 OFFSET $1` (
-    batch(customers / batch_size, batch_size),
+    batch(ceil(customers / batch_size), batch_size),
     initial_balance,
     batch_size
   )
@@ -28,7 +28,7 @@ init {
 }
 
 deseed {
-  delete_account(type: exec) `DELETE FROM account`
+  delete_account `DELETE FROM account`
 
-  delete_customer(type: exec) `DELETE FROM customer`
+  delete_customer `DELETE FROM customer`
 }

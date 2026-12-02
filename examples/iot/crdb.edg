@@ -153,21 +153,21 @@ run {
 }
 
 deseed {
-  truncate_alert(type: exec) `TRUNCATE TABLE alert`
+  truncate_alert `TRUNCATE TABLE alert`
 
-  truncate_reading(type: exec) `TRUNCATE TABLE reading`
+  truncate_reading `TRUNCATE TABLE reading`
 
-  truncate_sensor(type: exec) `TRUNCATE TABLE sensor CASCADE`
+  truncate_sensor `TRUNCATE TABLE sensor CASCADE`
 
-  truncate_device(type: exec) `TRUNCATE TABLE device CASCADE`
+  truncate_device `TRUNCATE TABLE device CASCADE`
 }
 
 down {
-  drop_alert(type: exec) `DROP TABLE IF EXISTS alert`
+  drop_alert `DROP TABLE IF EXISTS alert`
 
-  drop_reading(type: exec) `DROP TABLE IF EXISTS reading`
+  drop_reading `DROP TABLE IF EXISTS reading`
 
-  drop_sensor(type: exec) `DROP TABLE IF EXISTS sensor`
+  drop_sensor `DROP TABLE IF EXISTS sensor`
 
-  drop_device(type: exec) `DROP TABLE IF EXISTS device`
+  drop_device `DROP TABLE IF EXISTS device`
 }

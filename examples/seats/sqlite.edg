@@ -143,7 +143,7 @@ seed {
       abs(random()) % 100
     FROM flight_batch fb
     CROSS JOIN seats s` (
-    batch(flights / batch_size),
+    batch(ceil(flights / batch_size)),
     batch_size,
     reservations_per_flight,
     customers
@@ -230,31 +230,31 @@ run {
 }
 
 deseed {
-  delete_reservation(type: exec) `DELETE FROM reservation`
+  delete_reservation `DELETE FROM reservation`
 
-  delete_flight(type: exec) `DELETE FROM flight`
+  delete_flight `DELETE FROM flight`
 
-  delete_customer(type: exec) `DELETE FROM customer`
+  delete_customer `DELETE FROM customer`
 
-  delete_airline(type: exec) `DELETE FROM airline`
+  delete_airline `DELETE FROM airline`
 
-  delete_airport(type: exec) `DELETE FROM airport`
+  delete_airport `DELETE FROM airport`
 
-  delete_country(type: exec) `DELETE FROM country`
+  delete_country `DELETE FROM country`
 }
 
 down {
-  drop_reservation(type: exec) `DROP TABLE IF EXISTS reservation`
+  drop_reservation `DROP TABLE IF EXISTS reservation`
 
-  drop_flight(type: exec) `DROP TABLE IF EXISTS flight`
+  drop_flight `DROP TABLE IF EXISTS flight`
 
-  drop_customer(type: exec) `DROP TABLE IF EXISTS customer`
+  drop_customer `DROP TABLE IF EXISTS customer`
 
-  drop_airline(type: exec) `DROP TABLE IF EXISTS airline`
+  drop_airline `DROP TABLE IF EXISTS airline`
 
-  drop_airport(type: exec) `DROP TABLE IF EXISTS airport`
+  drop_airport `DROP TABLE IF EXISTS airport`
 
-  drop_country(type: exec) `DROP TABLE IF EXISTS country`
+  drop_country `DROP TABLE IF EXISTS country`
 }
 
 expect {

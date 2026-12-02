@@ -47,8 +47,11 @@ seed {
 }
 
 weights {
-  read   = 50
-  update = 50
+  read              = 50
+  update            = 30
+  scan              = 10
+  insert            = 5
+  read_modify_write = 5
 }
 
 run {
@@ -92,11 +95,11 @@ run {
 }
 
 deseed {
-  delete_usertable(type: exec) `DELETE FROM usertable`
+  delete_usertable `DELETE FROM usertable`
 }
 
 down {
-  drop_usertable(type: exec) `DROP TABLE IF EXISTS usertable`
+  drop_usertable `DROP TABLE IF EXISTS usertable`
 }
 
 expect {

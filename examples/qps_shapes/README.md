@@ -473,7 +473,7 @@ ORDER BY peak_qps DESC;
   steady  |      125
 ```
 
-The four unit shapes land together. They read above 314 because `max()` over 288 buckets picks the luckiest one - each shape's arrivals are a random draw against its share, so the busiest bucket overstates the rate, most visibly for `steady`, whose 125 is the tallest of 288 buckets around a true 94. The mean rate over a flat window is the honest check: `etl` wrote 9,810 rows across two simulated hours, which is 30s of wall clock, for 327 QPS.
+The four unit shapes land together. They read above 314 because `max()` over 288 buckets picks the luckiest one - each shape's arrivals are a random draw against its share, so the busiest bucket overstates the rate, most visibly for `steady`, whose 125 is the tallest of 288 buckets around a true 94. Take the mean rate over a flat window instead: `etl` wrote 9,810 rows across two simulated hours, which is 30s of wall clock, for 327 QPS.
 
 Set workers high enough to sustain the composite peak, exactly as for a flat `qps`. If the pool saturates, the limiter stops being the binding constraint and every shape flattens together.
 

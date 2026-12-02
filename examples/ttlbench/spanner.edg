@@ -31,13 +31,13 @@ run {
 }
 
 deseed {
-  delete_ttlbench(type: exec) `DELETE FROM ttlbench WHERE TRUE`
+  delete_ttlbench `DELETE FROM ttlbench WHERE TRUE`
 }
 
 down {
-  drop_idx_ttlbench_inserted(type: exec) `DROP INDEX IF EXISTS idx_ttlbench_inserted`
+  drop_idx_ttlbench_inserted `DROP INDEX IF EXISTS idx_ttlbench_inserted`
 
-  drop_ttlbench(type: exec) `DROP TABLE IF EXISTS ttlbench`
+  drop_ttlbench `DROP TABLE IF EXISTS ttlbench`
 }
 
 expect {

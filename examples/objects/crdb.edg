@@ -8,7 +8,7 @@ object order {
 }
 
 up {
-  create_order(type: exec) `CREATE TABLE IF NOT EXISTS "order" (
+  create_order `CREATE TABLE IF NOT EXISTS "order" (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       email STRING NOT NULL,
       product STRING NOT NULL,
@@ -60,9 +60,9 @@ run {
 }
 
 deseed {
-  truncate_order(type: exec) `TRUNCATE TABLE "order" CASCADE`
+  truncate_order `TRUNCATE TABLE "order" CASCADE`
 }
 
 down {
-  drop_order(type: exec) `DROP TABLE IF EXISTS "order"`
+  drop_order `DROP TABLE IF EXISTS "order"`
 }

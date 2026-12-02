@@ -94,9 +94,9 @@ run {
 }
 
 deseed {
-  delete_job_log(type: exec) `DELETE FROM job_log WHERE true`
+  delete_job_log `DELETE FROM job_log WHERE true`
 
-  delete_job(type: exec) `DELETE FROM job WHERE true`
+  delete_job `DELETE FROM job WHERE true`
 }
 
 down {

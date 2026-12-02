@@ -79,11 +79,11 @@ run {
 }
 
 deseed {
-  truncate_sbtest1(type: exec) `TRUNCATE TABLE sbtest1`
+  truncate_sbtest1 `TRUNCATE TABLE sbtest1`
 }
 
 down {
-  drop_sbtest1(type: exec) `DROP TABLE IF EXISTS sbtest1`
+  drop_sbtest1 `DROP TABLE IF EXISTS sbtest1`
 }
 
 expect {

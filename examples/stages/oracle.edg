@@ -41,7 +41,7 @@ seed {
     FROM customer c
     ORDER BY c.id
     OFFSET $1 * $3 ROWS FETCH NEXT $3 ROWS ONLY` (
-    batch(customers / batch_size),
+    batch(ceil(customers / batch_size)),
     initial_balance,
     batch_size
   )
@@ -90,9 +90,9 @@ run {
 }
 
 deseed {
-  truncate_account(type: exec) `TRUNCATE TABLE account`
+  truncate_account `TRUNCATE TABLE account`
 
-  truncate_customer(type: exec) `TRUNCATE TABLE customer`
+  truncate_customer `TRUNCATE TABLE customer`
 }
 
 down {

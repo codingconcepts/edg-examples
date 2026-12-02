@@ -98,25 +98,25 @@ run {
 }
 
 deseed {
-  truncate_product_views(type: exec) `TRUNCATE TABLE product_views`
+  truncate_product_views `TRUNCATE TABLE product_views`
 
-  truncate_price_history(type: exec) `TRUNCATE TABLE price_history`
+  truncate_price_history `TRUNCATE TABLE price_history`
 
-  truncate_traffic_log(type: exec) `TRUNCATE TABLE traffic_log`
+  truncate_traffic_log `TRUNCATE TABLE traffic_log`
 
-  truncate_error_events(type: exec) `TRUNCATE TABLE error_events`
+  truncate_error_events `TRUNCATE TABLE error_events`
 
-  truncate_sensor_calibration(type: exec) `TRUNCATE TABLE sensor_calibration`
+  truncate_sensor_calibration `TRUNCATE TABLE sensor_calibration`
 }
 
 down {
-  drop_product_views(type: exec) `DROP TABLE IF EXISTS product_views`
+  drop_product_views `DROP TABLE IF EXISTS product_views`
 
-  drop_price_history(type: exec) `DROP TABLE IF EXISTS price_history`
+  drop_price_history `DROP TABLE IF EXISTS price_history`
 
-  drop_traffic_log(type: exec) `DROP TABLE IF EXISTS traffic_log`
+  drop_traffic_log `DROP TABLE IF EXISTS traffic_log`
 
-  drop_error_events(type: exec) `DROP TABLE IF EXISTS error_events`
+  drop_error_events `DROP TABLE IF EXISTS error_events`
 
-  drop_sensor_calibration(type: exec) `DROP TABLE IF EXISTS sensor_calibration`
+  drop_sensor_calibration `DROP TABLE IF EXISTS sensor_calibration`
 }

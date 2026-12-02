@@ -315,13 +315,13 @@ run {
 }
 
 deseed {
-  truncate_call_forwarding(type: exec) `TRUNCATE TABLE call_forwarding`
+  truncate_call_forwarding `TRUNCATE TABLE call_forwarding`
 
-  truncate_special_facility(type: exec) `TRUNCATE TABLE special_facility`
+  truncate_special_facility `TRUNCATE TABLE special_facility`
 
-  truncate_access_info(type: exec) `TRUNCATE TABLE access_info`
+  truncate_access_info `TRUNCATE TABLE access_info`
 
-  truncate_subscriber(type: exec) `TRUNCATE TABLE subscriber`
+  truncate_subscriber `TRUNCATE TABLE subscriber`
 }
 
 down {

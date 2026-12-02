@@ -36,11 +36,11 @@ run {
 }
 
 deseed {
-  delete_kv(type: exec) `DELETE FROM kv WHERE TRUE`
+  delete_kv `DELETE FROM kv WHERE TRUE`
 }
 
 down {
-  drop_kv(type: exec) `DROP TABLE IF EXISTS kv`
+  drop_kv `DROP TABLE IF EXISTS kv`
 }
 
 expect {

@@ -146,7 +146,7 @@ seed {
       floor(random()::FLOAT8 * 100)::INT
     FROM flight_batch fb
     CROSS JOIN generate_series(1, $3) AS s` (
-    batch(flights / batch_size),
+    batch(ceil(flights / batch_size)),
     batch_size,
     reservations_per_flight,
     customers
@@ -240,31 +240,31 @@ run {
 }
 
 deseed {
-  truncate_reservation(type: exec) `TRUNCATE TABLE reservation`
+  truncate_reservation `TRUNCATE TABLE reservation`
 
-  truncate_flight(type: exec) `TRUNCATE TABLE flight`
+  truncate_flight `TRUNCATE TABLE flight`
 
-  truncate_customer(type: exec) `TRUNCATE TABLE customer`
+  truncate_customer `TRUNCATE TABLE customer`
 
-  truncate_airline(type: exec) `TRUNCATE TABLE airline`
+  truncate_airline `TRUNCATE TABLE airline`
 
-  truncate_airport(type: exec) `TRUNCATE TABLE airport`
+  truncate_airport `TRUNCATE TABLE airport`
 
-  truncate_country(type: exec) `TRUNCATE TABLE country`
+  truncate_country `TRUNCATE TABLE country`
 }
 
 down {
-  drop_reservation(type: exec) `DROP TABLE IF EXISTS reservation`
+  drop_reservation `DROP TABLE IF EXISTS reservation`
 
-  drop_flight(type: exec) `DROP TABLE IF EXISTS flight`
+  drop_flight `DROP TABLE IF EXISTS flight`
 
-  drop_customer(type: exec) `DROP TABLE IF EXISTS customer`
+  drop_customer `DROP TABLE IF EXISTS customer`
 
-  drop_airline(type: exec) `DROP TABLE IF EXISTS airline`
+  drop_airline `DROP TABLE IF EXISTS airline`
 
-  drop_airport(type: exec) `DROP TABLE IF EXISTS airport`
+  drop_airport `DROP TABLE IF EXISTS airport`
 
-  drop_country(type: exec) `DROP TABLE IF EXISTS country`
+  drop_country `DROP TABLE IF EXISTS country`
 }
 
 expect {

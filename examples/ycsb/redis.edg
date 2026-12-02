@@ -24,8 +24,11 @@ seed {
 }
 
 weights {
-  read   = 50
-  update = 50
+  read              = 50
+  update            = 30
+  scan              = 10
+  insert            = 5
+  read_modify_write = 5
 }
 
 run {

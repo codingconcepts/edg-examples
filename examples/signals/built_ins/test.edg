@@ -29,7 +29,7 @@ signal total(length: 288) {
 }
 
 up {
-  create_shapes(type: exec) `CREATE shapes`
+  create_shapes `CREATE shapes`
 }
 
 stages {
@@ -120,5 +120,5 @@ deseed {
 }
 
 down {
-  drop_shapes(type: exec) `DROP shapes`
+  drop_shapes `DROP shapes`
 }

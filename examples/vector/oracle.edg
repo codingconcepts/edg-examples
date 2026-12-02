@@ -47,7 +47,7 @@ run {
 }
 
 deseed {
-  truncate_article(type: exec) `TRUNCATE TABLE article`
+  truncate_article `TRUNCATE TABLE article`
 }
 
 down {

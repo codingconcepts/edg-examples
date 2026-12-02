@@ -80,21 +80,21 @@ run {
 }
 
 deseed {
-  truncate_reaction(type: exec) `TRUNCATE TABLE reaction CASCADE`
+  truncate_reaction `TRUNCATE TABLE reaction CASCADE`
 
-  truncate_comment(type: exec) `TRUNCATE TABLE comment CASCADE`
+  truncate_comment `TRUNCATE TABLE comment CASCADE`
 
-  truncate_video(type: exec) `TRUNCATE TABLE video CASCADE`
+  truncate_video `TRUNCATE TABLE video CASCADE`
 
-  truncate_post(type: exec) `TRUNCATE TABLE post CASCADE`
+  truncate_post `TRUNCATE TABLE post CASCADE`
 }
 
 down {
-  drop_reaction(type: exec) `DROP TABLE IF EXISTS reaction`
+  drop_reaction `DROP TABLE IF EXISTS reaction`
 
-  drop_comment(type: exec) `DROP TABLE IF EXISTS comment`
+  drop_comment `DROP TABLE IF EXISTS comment`
 
-  drop_video(type: exec) `DROP TABLE IF EXISTS video`
+  drop_video `DROP TABLE IF EXISTS video`
 
-  drop_post(type: exec) `DROP TABLE IF EXISTS post`
+  drop_post `DROP TABLE IF EXISTS post`
 }

@@ -34,13 +34,13 @@ seed {
 }
 
 deseed {
-  truncate_shipments(type: exec) `TRUNCATE TABLE shipments`
+  truncate_shipments `TRUNCATE TABLE shipments`
 
-  truncate_orders(type: exec) `TRUNCATE TABLE orders`
+  truncate_orders `TRUNCATE TABLE orders`
 }
 
 down {
-  drop_shipments(type: exec) `DROP TABLE IF EXISTS shipments`
+  drop_shipments `DROP TABLE IF EXISTS shipments`
 
-  drop_orders(type: exec) `DROP TABLE IF EXISTS orders`
+  drop_orders `DROP TABLE IF EXISTS orders`
 }

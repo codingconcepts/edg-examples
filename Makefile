@@ -38,5 +38,19 @@ doctor:
 		fi; \
 	done
 
+fix:
+	- golangci-lint run
+	- govulncheck -show verbose ./...
+	- staticcheck ./...
+	- go fix ./...
+	- go vet ./...
+	- go run golang.org/x/tools/cmd/deadcode@latest -test ./...
+
+lint:
+	golangci-lint run --fix --enable-only wsl_v5,testifylint,perfsprint,modernize --tests
+
+lint_docs:
+	vale pkg cmd docs/content README.md
+
 teardown:
 	- docker ps -aq | xargs docker rm -f

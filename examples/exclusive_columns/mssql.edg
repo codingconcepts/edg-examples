@@ -26,9 +26,9 @@ seed {
 }
 
 deseed {
-  delete_contact(type: exec) `DELETE FROM contact`
+  delete_contact `DELETE FROM contact`
 }
 
 down {
-  drop_contact(type: exec) `DROP TABLE IF EXISTS contact`
+  drop_contact `DROP TABLE IF EXISTS contact`
 }

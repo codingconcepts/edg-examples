@@ -1,7 +1,6 @@
 let events      = 500000
 let batch_size  = 10000
 let purge_batch = 5000
-
 # Relative to now, not fixed dates: hard-coded bounds age past the
 # purge's 30-day window and leave nothing to purge. 60 days back puts
 # half the rows outside it.
@@ -71,11 +70,11 @@ run {
 }
 
 deseed {
-  truncate_event(type: exec) `TRUNCATE TABLE event CASCADE`
+  truncate_event `TRUNCATE TABLE event CASCADE`
 }
 
 down {
-  drop_event(type: exec) `DROP TABLE IF EXISTS event`
+  drop_event `DROP TABLE IF EXISTS event`
 }
 
 expect {

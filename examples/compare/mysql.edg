@@ -85,13 +85,13 @@ stats (rate: 1 / 2s) {
 }
 
 deseed {
-  delete_orders(type: exec) `DELETE FROM orders`
+  delete_orders `DELETE FROM orders`
 
-  delete_users(type: exec) `DELETE FROM users`
+  delete_users `DELETE FROM users`
 }
 
 down {
-  drop_orders(type: exec) `DROP TABLE IF EXISTS orders`
+  drop_orders `DROP TABLE IF EXISTS orders`
 
-  drop_users(type: exec) `DROP TABLE IF EXISTS users`
+  drop_users `DROP TABLE IF EXISTS users`
 }

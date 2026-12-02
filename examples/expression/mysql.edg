@@ -10,7 +10,7 @@ expr grade = if args[0] >= 90 { 'A' } else if args[0] >= 70 { 'B' } else { 'F' }
 expr sum_of_squares = let a = float(args[0]); let b = float(args[1]); a ** 2 + b ** 2
 
 up {
-  create_expr_demo(type: exec) `CREATE TABLE IF NOT EXISTS expr_demo (
+  create_expr_demo `CREATE TABLE IF NOT EXISTS expr_demo (
       id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
       label VARCHAR(255) NOT NULL,
       result TEXT NOT NULL,
@@ -174,9 +174,9 @@ run {
 }
 
 deseed {
-  truncate(type: exec) `DELETE FROM expr_demo`
+  truncate `DELETE FROM expr_demo`
 }
 
 down {
-  drop(type: exec) `DROP TABLE IF EXISTS expr_demo`
+  drop `DROP TABLE IF EXISTS expr_demo`
 }

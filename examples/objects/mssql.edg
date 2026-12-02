@@ -57,9 +57,9 @@ run {
 }
 
 deseed {
-  delete_order(type: exec) `DELETE FROM orders`
+  delete_order `DELETE FROM orders`
 }
 
 down {
-  drop_order(type: exec) `DROP TABLE IF EXISTS orders`
+  drop_order `DROP TABLE IF EXISTS orders`
 }

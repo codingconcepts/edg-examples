@@ -81,23 +81,23 @@ run {
 }
 
 deseed {
-  truncate_order_log(type: exec) `TRUNCATE TABLE order_log`
+  truncate_order_log `TRUNCATE TABLE order_log`
 
-  truncate_compliance_log(type: exec) `TRUNCATE TABLE compliance_log`
+  truncate_compliance_log `TRUNCATE TABLE compliance_log`
 
-  truncate_product(type: exec) `TRUNCATE TABLE product CASCADE`
+  truncate_product `TRUNCATE TABLE product CASCADE`
 
-  truncate_customer(type: exec) `TRUNCATE TABLE customer CASCADE`
+  truncate_customer `TRUNCATE TABLE customer CASCADE`
 }
 
 down {
-  drop_order_log(type: exec) `DROP TABLE IF EXISTS order_log`
+  drop_order_log `DROP TABLE IF EXISTS order_log`
 
-  drop_compliance_log(type: exec) `DROP TABLE IF EXISTS compliance_log`
+  drop_compliance_log `DROP TABLE IF EXISTS compliance_log`
 
-  drop_product(type: exec) `DROP TABLE IF EXISTS product`
+  drop_product `DROP TABLE IF EXISTS product`
 
-  drop_customer(type: exec) `DROP TABLE IF EXISTS customer`
+  drop_customer `DROP TABLE IF EXISTS customer`
 }
 
 expect {

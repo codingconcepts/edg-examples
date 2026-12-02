@@ -2,12 +2,12 @@ let products = 20
 let reviews  = 50
 
 up {
-  create_product(type: exec) `CREATE TABLE IF NOT EXISTS product (
+  create_product `CREATE TABLE IF NOT EXISTS product (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       name STRING NOT NULL
     )`
 
-  create_review(type: exec) `CREATE TABLE IF NOT EXISTS review (
+  create_review `CREATE TABLE IF NOT EXISTS review (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       product_id UUID NOT NULL REFERENCES product(id),
       rating INT NOT NULL,
@@ -29,13 +29,13 @@ seed {
 }
 
 deseed {
-  truncate_review(type: exec) `TRUNCATE TABLE review CASCADE`
+  truncate_review `TRUNCATE TABLE review CASCADE`
 
-  truncate_product(type: exec) `TRUNCATE TABLE product CASCADE`
+  truncate_product `TRUNCATE TABLE product CASCADE`
 }
 
 down {
-  drop_review(type: exec) `DROP TABLE IF EXISTS review`
+  drop_review `DROP TABLE IF EXISTS review`
 
-  drop_product(type: exec) `DROP TABLE IF EXISTS product`
+  drop_product `DROP TABLE IF EXISTS product`
 }

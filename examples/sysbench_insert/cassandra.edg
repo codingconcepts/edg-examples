@@ -2,17 +2,17 @@ let records    = int(coalesce(env_nil('RECORDS'), 1000))
 let batch_size = int(coalesce(env_nil('BATCH_SIZE'), 100))
 
 up {
-  create_keyspace(type: exec) `CREATE KEYSPACE IF NOT EXISTS edg
+  create_keyspace `CREATE KEYSPACE IF NOT EXISTS edg
     WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}`
 
-  create_sbtest1(type: exec) `CREATE TABLE IF NOT EXISTS edg.sbtest1 (
+  create_sbtest1 `CREATE TABLE IF NOT EXISTS edg.sbtest1 (
       id INT PRIMARY KEY,
       k INT,
       c TEXT,
       pad TEXT
     )`
 
-  create_idx_k(type: exec) `CREATE INDEX IF NOT EXISTS k_1 ON edg.sbtest1(k)`
+  create_idx_k `CREATE INDEX IF NOT EXISTS k_1 ON edg.sbtest1(k)`
 }
 
 seed {
@@ -34,13 +34,13 @@ run {
 }
 
 deseed {
-  truncate_sbtest1(type: exec) `TRUNCATE edg.sbtest1`
+  truncate_sbtest1 `TRUNCATE edg.sbtest1`
 }
 
 down {
-  drop_sbtest1(type: exec) `DROP TABLE IF EXISTS edg.sbtest1`
+  drop_sbtest1 `DROP TABLE IF EXISTS edg.sbtest1`
 
-  drop_keyspace(type: exec) `DROP KEYSPACE IF EXISTS edg`
+  drop_keyspace `DROP KEYSPACE IF EXISTS edg`
 }
 
 expect {

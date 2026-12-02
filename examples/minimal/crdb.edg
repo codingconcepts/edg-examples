@@ -28,9 +28,9 @@ run {
 }
 
 deseed {
-  truncate_users(type: exec) `TRUNCATE TABLE users CASCADE`
+  truncate_users `TRUNCATE TABLE users CASCADE`
 }
 
 down {
-  drop_users(type: exec) `DROP TABLE IF EXISTS users`
+  drop_users `DROP TABLE IF EXISTS users`
 }

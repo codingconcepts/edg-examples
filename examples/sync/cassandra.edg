@@ -3,16 +3,16 @@ let order_count = 5000
 let batch_size  = 50
 
 up {
-  create_keyspace(type: exec) `CREATE KEYSPACE IF NOT EXISTS edg
+  create_keyspace `CREATE KEYSPACE IF NOT EXISTS edg
     WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}`
 
-  create_users(type: exec) `CREATE TABLE IF NOT EXISTS edg.users (
+  create_users `CREATE TABLE IF NOT EXISTS edg.users (
       id INT PRIMARY KEY,
       email TEXT,
       name TEXT
     )`
 
-  create_orders(type: exec) `CREATE TABLE IF NOT EXISTS edg.orders (
+  create_orders `CREATE TABLE IF NOT EXISTS edg.orders (
       id INT PRIMARY KEY,
       user_id INT,
       amount DOUBLE,
@@ -38,15 +38,15 @@ seed {
 }
 
 deseed {
-  truncate_orders(type: exec) `TRUNCATE edg.orders`
+  truncate_orders `TRUNCATE edg.orders`
 
-  truncate_users(type: exec) `TRUNCATE edg.users`
+  truncate_users `TRUNCATE edg.users`
 }
 
 down {
-  drop_orders(type: exec) `DROP TABLE IF EXISTS edg.orders`
+  drop_orders `DROP TABLE IF EXISTS edg.orders`
 
-  drop_users(type: exec) `DROP TABLE IF EXISTS edg.users`
+  drop_users `DROP TABLE IF EXISTS edg.users`
 
-  drop_keyspace(type: exec) `DROP KEYSPACE IF EXISTS edg`
+  drop_keyspace `DROP KEYSPACE IF EXISTS edg`
 }

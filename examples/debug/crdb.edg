@@ -1,0 +1,97 @@
+# A deliberately buggy workload, for stepping with `edg debug`.
+#
+# The bug: refund_order sometimes writes a negative balance. Finding
+# out why is the exercise - the answer is two breakpoints away, and
+# the README walks it.
+let customers = 200
+let max_order = 500.0
+
+up {
+  create_customers `CREATE TABLE IF NOT EXISTS dbg_customers (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      email STRING NOT NULL,
+      tier STRING NOT NULL,
+      balance DECIMAL(10, 2) NOT NULL
+    )`
+
+  create_orders `CREATE TABLE IF NOT EXISTS dbg_orders (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      customer_id UUID NOT NULL REFERENCES dbg_customers (id),
+      amount DECIMAL(10, 2) NOT NULL,
+      status STRING NOT NULL
+    )`
+}
+
+seed {
+  populate_customers(type: exec_batch, count: customers, size: 100) `INSERT INTO dbg_customers (email, tier, balance)
+    __values__` (
+    gen('email'),
+    set(['free', 'pro', 'enterprise']),
+    uniform.float(10, 200, 2)
+  )
+}
+
+init {
+  all_customers `SELECT id, tier, balance FROM dbg_customers LIMIT 500`
+}
+
+run {
+  # A plain read. Step into it and the args pane shows which customer
+  # the ref() drew.
+  read_customer(type: query) `SELECT id, tier, balance FROM dbg_customers WHERE id = $1::UUID` (
+    uniform.ref('all_customers').id
+  )
+
+  # A branch. The stack line says which arm was taken, so you never
+  # have to infer it from what ran next.
+  match ref_same('read_customer').tier {
+    when 'enterprise' {
+      place_large_order(type: exec) `INSERT INTO dbg_orders (customer_id, amount, status) VALUES ($1::UUID, $2, 'placed')` (
+        ref_same('read_customer').id,
+        uniform.float(100, max_order, 2)
+      )
+    }
+    when 'pro' {
+      place_small_order(type: exec) `INSERT INTO dbg_orders (customer_id, amount, status) VALUES ($1::UUID, $2, 'placed')` (
+        ref_same('read_customer').id,
+        uniform.float(10, 100, 2)
+      )
+    }
+    default {
+      noop
+    }
+  }
+
+  # The bug lives here. The refund is drawn independently of the
+  # customer's balance, so it can exceed it - and nothing checks.
+  #
+  # Break on refund_order with a condition that catches only the bad
+  # rows. Both sides of it are readable at the stop, so the condition
+  # and the variables pane tell the same story:
+  #
+  #   --break "refund_order if local('refund_amount') > float(ref_same('pick_customer').balance)"
+  transaction refund {
+    pick_customer(type: query) `SELECT id, balance FROM dbg_customers WHERE id = $1::UUID` (
+      uniform.ref('all_customers').id
+    )
+
+    let refund_amount = uniform.float(1, 250, 2)
+
+    refund_order(type: exec) `UPDATE dbg_customers SET balance = balance - $1 WHERE id = $2::UUID` (
+      amount: local('refund_amount'),
+      id: ref_same('pick_customer').id
+    )
+  }
+}
+
+deseed {
+  clear_orders `TRUNCATE TABLE dbg_orders CASCADE`
+
+  clear_customers `TRUNCATE TABLE dbg_customers CASCADE`
+}
+
+down {
+  drop_orders `DROP TABLE IF EXISTS dbg_orders`
+
+  drop_customers `DROP TABLE IF EXISTS dbg_customers`
+}

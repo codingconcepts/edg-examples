@@ -15,9 +15,9 @@ seed {
 }
 
 deseed {
-  truncate_e(type: exec) `TRUNCATE TABLE e`
+  truncate_e `TRUNCATE TABLE e`
 }
 
 down {
-  drop_e(type: exec) `DROP TABLE IF EXISTS e`
+  drop_e `DROP TABLE IF EXISTS e`
 }

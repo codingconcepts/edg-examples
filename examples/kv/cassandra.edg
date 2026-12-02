@@ -3,10 +3,10 @@ let batch_size = int(coalesce(env_nil('BATCH_SIZE'), 100))
 let value_size = int(coalesce(env_nil('VALUE_SIZE'), 256))
 
 up {
-  create_keyspace(type: exec) `CREATE KEYSPACE IF NOT EXISTS edg
+  create_keyspace `CREATE KEYSPACE IF NOT EXISTS edg
     WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}`
 
-  create_kv(type: exec) `CREATE TABLE IF NOT EXISTS edg.kv (
+  create_kv `CREATE TABLE IF NOT EXISTS edg.kv (
       k BIGINT PRIMARY KEY,
       v BLOB
     )`
@@ -34,13 +34,13 @@ run {
 }
 
 deseed {
-  truncate_kv(type: exec) `TRUNCATE edg.kv`
+  truncate_kv `TRUNCATE edg.kv`
 }
 
 down {
-  drop_kv(type: exec) `DROP TABLE IF EXISTS edg.kv`
+  drop_kv `DROP TABLE IF EXISTS edg.kv`
 
-  drop_keyspace(type: exec) `DROP KEYSPACE IF EXISTS edg`
+  drop_keyspace `DROP KEYSPACE IF EXISTS edg`
 }
 
 expect {

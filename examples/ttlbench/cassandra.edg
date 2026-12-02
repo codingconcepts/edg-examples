@@ -1,10 +1,10 @@
 let payload_size = int(coalesce(env_nil('PAYLOAD_SIZE'), 256))
 
 up {
-  create_keyspace(type: exec) `CREATE KEYSPACE IF NOT EXISTS edg
+  create_keyspace `CREATE KEYSPACE IF NOT EXISTS edg
     WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}`
 
-  create_ttlbench(type: exec) `CREATE TABLE IF NOT EXISTS edg.ttlbench (
+  create_ttlbench `CREATE TABLE IF NOT EXISTS edg.ttlbench (
       id UUID PRIMARY KEY,
       payload BLOB,
       inserted_at TIMESTAMP
@@ -28,13 +28,13 @@ run {
 }
 
 deseed {
-  truncate_ttlbench(type: exec) `TRUNCATE edg.ttlbench`
+  truncate_ttlbench `TRUNCATE edg.ttlbench`
 }
 
 down {
-  drop_ttlbench(type: exec) `DROP TABLE IF EXISTS edg.ttlbench`
+  drop_ttlbench `DROP TABLE IF EXISTS edg.ttlbench`
 
-  drop_keyspace(type: exec) `DROP KEYSPACE IF EXISTS edg`
+  drop_keyspace `DROP KEYSPACE IF EXISTS edg`
 }
 
 expect {
