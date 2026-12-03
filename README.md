@@ -55,6 +55,7 @@ edg all \
 | [Seasonal](examples/seasonal/) | Weighted timestamp distributions with `season()` and `season_weight()` |
 | [Seasonal Cookbook](examples/seasonal_cookbook/) | Fourteen season shapes, from a single term to multi-level interactions |
 | [Sequences](examples/sequences/) | Per-worker auto-incrementing sequences |
+| [Stencil](examples/stencil/) | Fixed-shape codes, plates and references with `stencil()`, and where `regex()` is still needed |
 | [Timestamp Step](examples/timestamp_step/) | Interval-aligned timestamp generation |
 
 ## Schema Patterns

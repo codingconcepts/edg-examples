@@ -1,0 +1,98 @@
+let us_customers = 100
+let jp_customers = 50
+let de_customers = 50
+
+# The whole address is drawn once into _addr, and every column reads
+# off that one draw, so city, state, zip and country always agree.
+# Swap gen_address for gen() here and you get "Tokyo, Texas 90210,
+# Brazil". The country comes from the query's let, so one object
+# covers every locale.
+object customer {
+  _addr        = gen_address(local('country'))
+  country_code = _addr.country_code
+  city         = _addr.city
+  state        = _addr.state
+  zip          = _addr.zip
+  country      = _addr.country
+  lat          = _addr.lat
+  lon          = _addr.lon
+  timezone     = _addr.timezone
+  full_address = _addr.address
+}
+
+# Two addresses in one row. Two privates means two draws, so billing
+# stays put instead of bleeding into shipping. The coordinates come
+# from those same two places, so ship_distance_km is a real distance.
+object order {
+  _bill = gen_address('US')
+  _ship = gen_address('US')
+
+  bill_city  = _bill.city
+  bill_state = _bill.state
+  bill_zip   = _bill.zip
+  ship_city  = _ship.city
+  ship_state = _ship.state
+  ship_zip   = _ship.zip
+
+  ship_distance_km = geo_distance(_bill.lat, _bill.lon, _ship.lat, _ship.lon)
+}
+
+up {
+  create_customers `CREATE TABLE IF NOT EXISTS customer (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      country_code STRING NOT NULL,
+      city STRING NOT NULL,
+      state STRING NOT NULL,
+      zip STRING NOT NULL,
+      country STRING NOT NULL,
+      lat FLOAT NOT NULL,
+      lon FLOAT NOT NULL,
+      timezone STRING NOT NULL,
+      full_address STRING NOT NULL
+    )`
+
+  create_orders `CREATE TABLE IF NOT EXISTS orders (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      bill_city STRING NOT NULL,
+      bill_state STRING NOT NULL,
+      bill_zip STRING NOT NULL,
+      ship_city STRING NOT NULL,
+      ship_state STRING NOT NULL,
+      ship_zip STRING NOT NULL,
+      ship_distance_km FLOAT NOT NULL
+    )`
+}
+
+seed {
+  # Japanese addresses render largest-unit-first, German ones put the
+  # house number after the street. The field names don't change, so
+  # all three queries are the same query with a different let.
+  us_customers(type: exec_batch, count: us_customers, size: 50, object: customer)
+    `INSERT INTO customer __columns__
+    __values__`
+    let country = 'US'
+
+  jp_customers(type: exec_batch, count: jp_customers, size: 50, object: customer)
+    `INSERT INTO customer __columns__
+    __values__`
+    let country = 'JP'
+
+  de_customers(type: exec_batch, count: de_customers, size: 50, object: customer)
+    `INSERT INTO customer __columns__
+    __values__`
+    let country = 'DE'
+
+  orders(type: exec_batch, count: 200, size: 50, object: order)
+    `INSERT INTO orders __columns__
+    __values__`
+}
+
+deseed {
+  truncate_orders `TRUNCATE TABLE orders CASCADE`
+  truncate_customers `TRUNCATE TABLE customer CASCADE`
+}
+
+down {
+  drop_orders `DROP TABLE IF EXISTS orders`
+  drop_customers `DROP TABLE IF EXISTS customer`
+}

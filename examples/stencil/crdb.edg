@@ -1,0 +1,65 @@
+let policies  = 500
+let shipments = 1000
+
+up {
+  create_policy `CREATE TABLE IF NOT EXISTS policy (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      policy_ref STRING NOT NULL,
+      national_insurance STRING NOT NULL,
+      contact_email STRING NOT NULL,
+      contact_phone STRING NOT NULL,
+      sort_code STRING NOT NULL
+    )`
+
+  create_shipment `CREATE TABLE IF NOT EXISTS shipment (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      tracking STRING NOT NULL,
+      vehicle_plate STRING NOT NULL,
+      depot_code STRING NOT NULL,
+      container STRING NOT NULL,
+      api_key STRING NOT NULL,
+      hex_colour STRING NOT NULL
+    )`
+}
+
+seed {
+  # Five tokens and nothing else: ? lower, ^ upper, * either case,
+  # % digit, ~ any of those. Everything outside them is copied out as
+  # written, so the '-', '@', '.' and '(' here need no escaping.
+  populate_policy(type: exec_batch, count: policies, size: 100)
+    `INSERT INTO policy (policy_ref, national_insurance, contact_email, contact_phone, sort_code)
+    __values__` (
+      policy_ref: stencil('POL-%%%%%%'),
+      national_insurance: stencil('^^%%%%%%^'),
+      contact_email: stencil('???????.?????@example.com'),
+      contact_phone: stencil('(%%%) %%%-%%%%'),
+      sort_code: stencil('%%-%%-%%')
+    )
+
+  # Mixed case is '*', and '~' adds digits to that, which is what an
+  # opaque ID wants: only the length really matters. hex_colour is the
+  # one stencil can't do, because it needs a restricted set and '%' is
+  # any digit, so that column stays a regex.
+  populate_shipment(type: exec_batch, count: shipments, size: 100)
+    `INSERT INTO shipment (tracking, vehicle_plate, depot_code, container, api_key, hex_colour)
+    __values__` (
+      tracking: stencil('^^%%%%%%%%%^^'),
+      vehicle_plate: stencil('^^%% ^^^'),
+      depot_code: stencil('^^^-%%'),
+      container: stencil('****-****-****'),
+      api_key: stencil('sk_live_~~~~~~~~~~~~~~~~'),
+      hex_colour: regex('#[0-9a-f]{6}')
+    )
+}
+
+deseed {
+  truncate_shipment `TRUNCATE TABLE shipment CASCADE`
+
+  truncate_policy `TRUNCATE TABLE policy CASCADE`
+}
+
+down {
+  drop_shipment `DROP TABLE IF EXISTS shipment`
+
+  drop_policy `DROP TABLE IF EXISTS policy`
+}
