@@ -1,0 +1,113 @@
+let customers      = 10000
+let batch_size     = 1000
+let total_balance  = accum(account.balance)
+let account_count  = accum(account.balance, 'count')
+let min_balance    = accum(account.balance, 'min')
+let max_balance    = accum(account.balance, 'max')
+let mean_balance   = accum(account.balance, 'mean')
+let balance_stddev = accum(account.balance, 'stddev')
+
+object account {
+  balance = uniform.float(1.0, 1000.0, 2)
+}
+
+object customer {
+  id    = uuid_v4()
+  email = gen('email')
+
+  sub {
+    accounts = zipf.obj_n('account', 1.3, 1.0, 1, 10)
+  }
+}
+
+up {
+  create_customer `CREATE TABLE IF NOT EXISTS customer (
+      id UUID PRIMARY KEY,
+      email STRING NOT NULL
+    )`
+
+  create_account `CREATE TABLE IF NOT EXISTS account (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      customer_id UUID NOT NULL REFERENCES customer(id),
+      balance DECIMAL(10,2) NOT NULL
+    )`
+}
+
+seed {
+  populate_customer(type: exec_batch, count: customers, size: batch_size, object: customer)
+    `INSERT INTO customer (id, email) __values__` (
+      field('id'),
+      field('email')
+    )
+
+  populate_account(type: exec_batch, count: count(populate_customer__accounts), size: batch_size)
+    `INSERT INTO account (customer_id, balance) __values__` (
+      ref_each(populate_customer__accounts).__parent__.id,
+      ref_each(populate_customer__accounts).balance
+    )
+}
+
+stages {
+  main(workers: 4, duration: 10s, qps: 1000)
+}
+
+init {
+  fetch_accounts `SELECT id FROM account ORDER BY random() LIMIT 1000`
+}
+
+run {
+  make_transfer(type: exec) `UPDATE account SET
+      balance = CASE
+                  WHEN id = $2::UUID THEN balance + $3
+                  WHEN id = $1::UUID THEN balance - $3
+                END
+    WHERE id IN ($1::UUID, $2::UUID)` (
+    ref_diff('fetch_accounts').id,
+    ref_diff('fetch_accounts').id,
+    norm.float(50, 15, 0, 100, 2)
+  )
+}
+
+deseed {
+  truncate_account `TRUNCATE TABLE account CASCADE`
+
+  truncate_customer `TRUNCATE TABLE customer CASCADE`
+}
+
+down {
+  drop_account `DROP TABLE IF EXISTS account`
+
+  drop_customer `DROP TABLE IF EXISTS customer`
+}
+
+# A transfer moves money between two distinct accounts and inserts
+# nothing, so the count, the total and the mean survive the run and can
+# be compared against what the generator produced. The spread can't: a
+# transfer can push an account under the seeded minimum or over the
+# seeded maximum, so min, max and stddev are checked against the bounds
+# the generator promised rather than against the table.
+#
+# A query column shadows a global of the same name, so the column is
+# aliased - `SELECT SUM(balance) AS total_balance` would leave
+# `total_balance == total_balance` comparing the column to itself.
+expect {
+  rows_intact `
+    SELECT COUNT(*) AS db_accounts
+    FROM account` float(db_accounts) == account_count
+
+  balance_conserved `
+    SELECT SUM(balance) AS db_total
+    FROM account` abs(float(db_total) - total_balance) < 0.01
+
+  mean_conserved `
+    SELECT AVG(balance) AS db_mean
+    FROM account` abs(float(db_mean) - mean_balance) < 0.01
+
+  # No query: the accumulators checked against each other and against
+  # the generators that fed them.
+  accums_agree       abs(total_balance - mean_balance * account_count) < 0.01
+  within_generator   min_balance >= 1.0 && max_balance <= 1000.0
+  spread_as_uniform  balance_stddev > 250 && balance_stddev < 320
+  zipf_within_bounds account_count >= customers && account_count <= customers * 10
+  transfers_healthy  error_rate < 1
+}

@@ -147,6 +147,7 @@ edg all \
 
 | Example | Description |
 |---|---|
+| [Accum](examples/accum/) | Total generated values as they're made with `accum()`, without keeping the rows |
 | [Aggregation](examples/aggregation/) | Aggregation functions (sum, avg, min, max, median, percentile, stddev, variance, count, distinct) |
 | [Geo Spatial](examples/geo_spatial/) | Location-based discovery with `ST_DWithin`, GiST index, and `geo_distance` |
 | [Init](examples/init/) | Generate starter config from an existing schema |
