@@ -67,6 +67,8 @@ expect {
   check_balance.p99 < 50
   credit_account.p99 < 59
   tpm > 1000
+
   check_5 `SELECT COUNT(*) AS cnt FROM account` cnt > 0
+
   check_6 `SELECT SUM(balance) AS total FROM account` total > 0
 }

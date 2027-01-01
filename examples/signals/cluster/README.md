@@ -70,7 +70,7 @@ Submit the workload:
 
 ```sh
 edg cluster submit \
-  --target-url "postgres://root@localhost:26257/defaultdb?sslmode=disable" \
+  --url "postgres://root@localhost:26257/defaultdb?sslmode=disable" \
   --config examples/signals/crdb.edg \
   --workers 4 \
   --stream

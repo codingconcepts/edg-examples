@@ -123,10 +123,16 @@ down {
 
 expect {
   error_rate < 25
+
   lost_update `{"aggregate": "counter", "pipeline": [{"$group": {"_id": null, "counter_total": {"$sum": "$value"}}}], "cursor": {}}` counter_total >= increment_counter.success_count
+
   phantom_row `{"count": "account", "query": {}}` n == accounts
+
   dirty_write `{"aggregate": "account", "pipeline": [{"$group": {"_id": null, "total": {"$sum": "$balance"}}}], "cursor": {}}` total == accounts * initial_balance
+
   write_skew `{"aggregate": "cas", "pipeline": [{"$group": {"_id": null, "total_versions": {"$sum": "$version"}}}], "cursor": {}}` total_versions <= cas_update.success_count
+
   dirty_read `{"count": "blind_write", "query": {}}` n == accounts
+
   read_skew `{"count": "oncall", "query": {"on_duty": true}}` n >= 1
 }

@@ -1,47 +1,74 @@
-let user_count = 100
-let batch_size = 50
+let accounts        = 100000
+let initial_balance = 10000
+let batch_size      = 1000
 
 up {
-  create_users `CREATE TABLE IF NOT EXISTS users (
+  create_account `CREATE TABLE IF NOT EXISTS account (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    email STRING NOT NULL,
     name STRING NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    balance FLOAT NOT NULL
   )`
 }
 
 seed {
-  seed_users(count: user_count, size: batch_size)
-    `INSERT INTO users (email, name) __values__` (
-      gen('email'),
-      gen('name')
+  seed_accounts(type: exec_batch, count: accounts, size: batch_size)
+    `INSERT INTO account (name, balance) __values__` (
+      gen('name'),
+      initial_balance
     )
 }
 
-stages {
+stages(isolate: true) {
   warmup(workers: 2, duration: 30s, qps: 10)
   steady(workers: 5, duration: 1m, qps: 100)
   peak(workers: 10, duration: 30s, qps: 500)
 }
 
 weights {
-  read_user   = 80
-  insert_user = 20
+  fetch_balance = 80
+  make_transfer = 20
 }
 
 init {
-  fetch_users `SELECT id, email FROM users`
+  fetch_accounts(type: query) `SELECT id FROM account ORDER BY random()`
 }
 
 run {
-  read_user `SELECT * FROM users WHERE id = $1` (ref('fetch_users').id)
-
-  insert_user `INSERT INTO users (email, name) VALUES ($1, $2)` (
-    gen('email'),
-    gen('name')
+  fetch_balance(type: query) `SELECT balance FROM account WHERE id = $1::UUID` (
+    ref('fetch_accounts').id
   )
+
+  transaction make_transfer {
+    let amount = gen('number:1,100')
+
+    read_source(type: query) `SELECT id, balance FROM account WHERE id = $1::UUID` (
+      ref_diff('fetch_accounts').id
+    )
+
+    rollback_if ref_same('read_source').balance < local('amount')
+
+    read_target(type: query) `SELECT id, balance FROM account WHERE id = $1::UUID` (
+      ref_diff('fetch_accounts').id
+    )
+
+    debit_source(type: exec) `UPDATE account SET balance = balance - $2::FLOAT
+      WHERE id = $1::UUID` (
+      ref_same('read_source').id,
+      local('amount')
+    )
+
+    credit_target(type: exec) `UPDATE account SET balance = balance + $2::FLOAT
+      WHERE id = $1::UUID` (
+      ref_same('read_target').id,
+      local('amount')
+    )
+  }
+}
+
+deseed {
+  truncate_account `TRUNCATE TABLE account CASCADE`
 }
 
 down {
-  drop_users `DROP TABLE IF EXISTS users`
+  drop_account `DROP TABLE IF EXISTS account`
 }

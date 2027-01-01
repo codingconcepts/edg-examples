@@ -2,8 +2,6 @@
 
 Two years of orders whose `created_at` timestamps follow a retail calendar, plus a year of support tickets that follow the working week. Both come from `season` blocks, which draw timestamps from a weighted distribution instead of spreading them evenly.
 
-> `season` is a licensed feature. Set `EDG_DEV_KEY` or pass `--license`.
-
 For a graded set of fourteen shapes, from a single term to multi-level interactions, see [seasonal_cookbook](../seasonal_cookbook/).
 
 ## Season definitions

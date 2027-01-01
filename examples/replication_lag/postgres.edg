@@ -196,6 +196,6 @@ down {
 # is the claim the run exists to make.
 expect {
   idle_is_the_floor idle.probe.lag.record.lag_ms.p99 < 100
-  light_keeps_up light.probe.lag.record.lag_ms.p99 < 1000
+  light_keeps_up    light.probe.lag.record.lag_ms.p99 < 1000
   volume_drives_lag heavy.probe.lag.record.lag_ms.p99 > light.probe.lag.record.lag_ms.p99
 }

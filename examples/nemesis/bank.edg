@@ -1,0 +1,101 @@
+# The bank workload the nemesis configs in this directory share. It declares
+# no stages and no nemesis block, so each one sets its own schedule.
+#
+# Wide enough that transfers rarely collide. A few dozen accounts against
+# eight workers retries so hard that half the run errors on contention alone,
+# which buries the errors the faults cause and makes the ceiling below
+# meaningless. Drop it to crank contention back up.
+let accounts        = int(coalesce(env_nil('ACCOUNTS'), 1000))
+let initial_balance = int(coalesce(env_nil('INITIAL_BALANCE'), 1000))
+
+up {
+  create_account `CREATE TABLE IF NOT EXISTS account (
+      id INT8 PRIMARY KEY,
+      balance INT8 NOT NULL
+    )`
+}
+
+seed {
+  populate_accounts `INSERT INTO account (id, balance)
+    SELECT s, $2::INT8
+    FROM generate_series(1, $1::INT) AS s
+    ON CONFLICT (id) DO NOTHING` (
+    accounts,
+    initial_balance
+  )
+}
+
+queries {
+  underreplicated(type: query) `SELECT count(*) AS underreplicated
+    FROM [SHOW RANGES FROM DATABASE defaultdb]
+    WHERE array_length(replicas, 1) < 3`
+
+  # Live nodes not yet serving the binary in $1. Kubernetes calls a rollout
+  # done when the pods are ready; this is the cluster's own answer.
+  upgraded(type: query) `SELECT count(*) AS stale
+    FROM crdb_internal.kv_node_status
+    WHERE tag != $1`
+}
+
+weights {
+  transfer     = 70
+  read_balance = 30
+}
+
+run {
+  # Money moves between accounts but is never created or destroyed, so
+  # the total is an invariant no fault is allowed to break.
+  transaction transfer {
+    let amount  = uniform.int(1, 100)
+    let from_id = uniform.int(1, accounts)
+    let to_id   = uniform.int(1, accounts)
+
+    rollback_if local('from_id') == local('to_id')
+
+    read_from `SELECT id, balance FROM account WHERE id = $1` (local('from_id'))
+    read_to `SELECT id, balance FROM account WHERE id = $1` (local('to_id'))
+
+    rollback_if ref_same('read_from').balance < local('amount')
+
+    debit_from `UPDATE account SET balance = $2 WHERE id = $1` (
+      local('from_id'),
+      ref_same('read_from').balance - local('amount')
+    )
+
+    credit_to `UPDATE account SET balance = $2 WHERE id = $1` (
+      local('to_id'),
+      ref_same('read_to').balance + local('amount')
+    )
+  }
+
+  read_balance `SELECT balance FROM account WHERE id = $1` (uniform.int(1, accounts))
+}
+
+down {
+  drop_account `DROP TABLE IF EXISTS account`
+}
+
+expect {
+  # The invariant. A partition or a lost node must not cost or create a
+  # single unit of balance.
+  # SUM over an INT8 column comes back DECIMAL, which arrives as a string and
+  # errors rather than compares, so the cast is what makes this check run at
+  # all. COALESCE covers the table being empty.
+  conservation `SELECT COALESCE(SUM(balance), 0)::INT8 AS total FROM account` total == accounts * initial_balance
+
+  # No row may vanish with a node.
+  no_lost_rows `SELECT COUNT(*) AS n FROM account` n == accounts
+
+  # Nothing may go negative: every transfer checks the balance first,
+  # and a fault must not let that check be read stale.
+  no_overdrafts `SELECT COUNT(*) AS n FROM account WHERE balance < 0` n == 0
+
+  # Errors are expected under faults. What matters is that the workload
+  # kept making progress rather than stopping dead.
+  #
+  # Some of those errors are transfers that may or may not have applied:
+  # a commit that timed out mid-partition. They're counted inside
+  # error_rate as well as on their own, so this ceiling still covers them.
+  error_rate < 40
+  info_rate < 40
+}

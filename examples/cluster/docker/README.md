@@ -1,6 +1,8 @@
-# Cluster
+# Cluster (Docker)
 
 Distributed workload runner with CockroachDB coordination. Multiple agents across regions execute workloads with synchronized stages and global QPS control.
+
+For the same thing with the coordinator and agents as pods, and agent count as a `replicas` field, see [cluster/kubernetes](../kubernetes/).
 
 ## Setup
 
@@ -44,7 +46,7 @@ Submit a workload:
 
 ```sh
 edg cluster submit \
-  --target-url "postgres://root@localhost:26257/defaultdb?sslmode=disable" \
+  --url "postgres://root@localhost:26257/defaultdb?sslmode=disable" \
   --config examples/cluster/crdb.edg \
   --duration 2m \
   --workers 5 \
@@ -65,7 +67,12 @@ edg cluster agents
 
 Teardown
 
+This is the coordination database, the one the coordinator migrated its tables
+into - not the database the workload ran against. Point it at the wrong one and
+it reports `cluster tables reset` having created and cleared an empty set of
+tables somewhere else, leaving the real jobs and agents where they were.
+
 ```sh
 edg cluster reset \
-  --crdb-url "postgres://root@localhost:26257/defaultdb?sslmode=disable"
+  --crdb-url "postgres://root@localhost:26257/edg_cluster?sslmode=disable"
 ```

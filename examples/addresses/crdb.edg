@@ -89,10 +89,12 @@ seed {
 
 deseed {
   truncate_orders `TRUNCATE TABLE orders CASCADE`
+
   truncate_customers `TRUNCATE TABLE customer CASCADE`
 }
 
 down {
   drop_orders `DROP TABLE IF EXISTS orders`
+
   drop_customers `DROP TABLE IF EXISTS customer`
 }

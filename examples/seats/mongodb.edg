@@ -120,10 +120,7 @@ run {
     gen('number:0,100')
   )
 
-  delete_reservation(type: exec) `{"delete": "reservation", "deletes": [{"q": {"_id": {"$oid": "$1"}}, "limit": 1}]}` (
-    uniform.ref('fetch_reservations')._id,
-    uniform.ref('fetch_reservations').r_f_id
-  )
+  delete_reservation(type: exec) `{"delete": "reservation", "deletes": [{"q": {"_id": {"$oid": "$1"}}, "limit": 1}]}` (uniform.ref('fetch_reservations')._id)
 }
 
 deseed {

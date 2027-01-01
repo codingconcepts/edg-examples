@@ -4,8 +4,6 @@ Fourteen season shapes in one config, graded from a single term to a five-level 
 
 For the retail-and-support walkthrough, see [seasonal](../seasonal/).
 
-> `season` is a licensed feature. Set `EDG_DEV_KEY` or pass `--license`.
-
 ## Shapes
 
 Every count below comes from `edg stage --config examples/seasonal_cookbook/crdb.edg -f csv --rng-seed 1`, so it is the config's actual output rather than an estimate.

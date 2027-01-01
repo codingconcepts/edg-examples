@@ -9,3 +9,9 @@
 # Zig build artifacts.
 **/zig-out/
 **/.zig-cache/
+
+# Helm charts pulled by the cluster examples.
+infra/kubernetes/crdb/
+
+# Large.
+examples/jepsen/*.ndjson

@@ -1,0 +1,51 @@
+include 'bank.edg'
+
+# Longer than crdb.edg's chaos stage: a rolling restart of three nodes takes
+# minutes, and the run has to outlast it or the invariants are read against a
+# half-upgraded cluster.
+stages {
+  warm(workers: 8, duration: 30s, qps: 100)
+  chaos(workers: 8, duration: 8m, qps: 100)
+  recover(workers: 8, duration: 60s, qps: 100)
+}
+
+# A version bump is the change most likely to lose an acknowledged write.
+# The timeout is under the chaos stage's duration, so a rollout that stalls
+# fails the run rather than being cut short when the stage ends.
+nemesis(namespace: 'crdb', selector: 'app.kubernetes.io/name=cockroachdb') {
+  upgrade(
+    statefulset: 'cockroachdb',
+    image:       'cockroachdb/cockroach:v25.3.0',
+    start:       10s,
+    timeout:     10m
+  )
+
+  # Narrow the move to one container on a pod that also runs a sidecar:
+  #
+  #   upgrade(statefulset: 'cockroachdb', image: 'cockroachdb/cockroach:v25.3.0',
+  #           container: 'db', start: 45s, timeout: 6m)
+  #
+  # The default is every container in the pod. Read the names off the set with
+  # `kubectl -n crdb get sts cockroachdb -o jsonpath='{.spec.template.spec.containers[*].name}'`.
+  # The rollout above ends when Kubernetes says the pods are ready, which a
+  # node that's up but still on the old binary satisfies. Poll the cluster
+  # for the version before letting the kill through.
+  wait(
+    query:    upgraded('v25.3.0'),
+    start:    15s,
+    interval: 5s,
+    timeout:  5m
+  ) stale == 0
+
+  wait(
+    query:    underreplicated,
+    start:    15s,
+    interval: 5s,
+    timeout:  5m
+  ) underreplicated == 0
+
+  kill(
+    start: 15s,
+    nodes: 1
+  )
+}

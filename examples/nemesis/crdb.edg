@@ -1,0 +1,40 @@
+include 'bank.edg'
+
+stages {
+  warm(workers: 8, duration: 30s, qps: 100)
+  chaos(workers: 8, duration: 3m, qps: 100)
+  recover(workers: 8, duration: 60s, qps: 100)
+}
+
+# Faults land during the chaos stage and the cluster is left alone for
+# the last minute, so the final read happens against a healed cluster.
+#
+# The wait is what makes the clock skew land on a cluster that has
+# finished re-replicating after the kill, rather than on one still
+# moving data around. Everything after it is timed from the moment its
+# condition came true, so the offsets below restart there.
+nemesis(namespace: 'crdb', selector: 'app.kubernetes.io/name=cockroachdb') {
+  partition(
+    start:    45s,
+    duration: 30s,
+    shape:    'halves'
+  )
+
+  kill(
+    start: 1m45s,
+    nodes: 1
+  )
+
+  wait(
+    query:    underreplicated,
+    start:    15s,
+    interval: 5s,
+    timeout:  5m
+  ) underreplicated == 0
+
+  clock(
+    start:    10s,
+    duration: 30s,
+    offset:   '-10s'
+  )
+}

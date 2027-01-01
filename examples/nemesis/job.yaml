@@ -1,0 +1,142 @@
+
+---
+
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: edg-nemesis
+  namespace: crdb
+
+---
+
+# The run lists the pods it may injure and applies Chaos Mesh objects beside
+# them, so both verbs are scoped to the database's own namespace.
+#
+# `edg nemesis rbac --config crdb.edg` prints this Role for whichever schedule
+# you point it at, which is the one to copy if you change the faults.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: edg-nemesis
+  namespace: crdb
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+  - apiGroups: ["chaos-mesh.org"]
+    resources: ["networkchaos", "podchaos", "timechaos"]
+    verbs: ["get", "list", "create", "patch", "update", "delete"]
+  # Only an `upgrade` naming a statefulset needs this, as crdb_upgrade.edg
+  # does. Drop it if the schedule has none. An `upgrade` naming a Helm
+  # release needs far more than this Role grants: see the README.
+  #
+  # list and watch are what `kubectl rollout status --watch` reads.
+  - apiGroups: ["apps"]
+    resources: ["statefulsets"]
+    verbs: ["get", "list", "patch", "watch"]
+
+---
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: edg-nemesis
+  namespace: crdb
+subjects:
+  - kind: ServiceAccount
+    name: edg-nemesis
+    namespace: crdb
+roleRef:
+  kind: Role
+  name: edg-nemesis
+  apiGroup: rbac.authorization.k8s.io
+
+---
+
+# The history outlives the Job, so `edg check` can read it back once the pod
+# has gone.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: edg-history
+  namespace: crdb
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+
+---
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: edg-nemesis
+  namespace: crdb
+spec:
+  # A failed expectation is the result. A retry would inject the faults a
+  # second time over whatever the first attempt left behind.
+  backoffLimit: 0
+  template:
+    spec:
+      serviceAccountName: edg-nemesis
+      restartPolicy: Never
+      containers:
+        - name: edg
+          # Built from source by infra/k3d_edg_image.sh and pushed into the
+          # k3d mirror, not pulled from Docker Hub. The image has to carry
+          # kubectl, which both the nemesis and the node lookup below drive
+          # the cluster with, and helm, which an `upgrade` naming a release
+          # shells out to. kubectl landed after v6.10.0 and helm after
+          # v6.13.0, so the newest published tag still fails the Helm
+          # schedule on `helm: not found` once the workload has started.
+          #
+          # The cost is that a dev tag moves: two runs of this manifest are
+          # only the same test if the source didn't change between them. Pin
+          # a release here once one ships with helm.
+          image: codingconcepts/edg:dev
+          # Pod addresses off the headless service, not the public one: a pool
+          # per node is what puts workers on both sides of a split.
+          #
+          # The names are discovered rather than written down. The v2 operator
+          # gives each pod a random suffix, so there is no cockroachdb-0 to
+          # hardcode, and the set changes every time `kill` recycles one. This
+          # is the same list and label the nemesis itself resolves, read with
+          # the pod `list` the ServiceAccount above already grants.
+          command:
+            - sh
+            - -ec
+            - |
+              NODES=$(kubectl -n "${POD_NAMESPACE}" get pods \
+                -l app.kubernetes.io/name=cockroachdb \
+                -o "jsonpath={range .items[*]}postgres://root@{.metadata.name}.cockroachdb.${POD_NAMESPACE}:26257?sslmode=disable,{end}")
+
+              NODES="${NODES%,}"
+              [ -n "${NODES}" ] || { echo "no cockroachdb pods found" >&2; exit 1; }
+              echo "nodes: ${NODES}"
+
+              exec edg all \
+                --driver pgx \
+                --config /config/crdb.edg \
+                --nodes "${NODES}" \
+                --nemesis \
+                --history /history/nemesis.ndjson \
+                --results /history/nemesis.json
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: history
+              mountPath: /history
+      volumes:
+        - name: config
+          configMap:
+            name: edg-config
+        - name: history
+          persistentVolumeClaim:
+            claimName: edg-history

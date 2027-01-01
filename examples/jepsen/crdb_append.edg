@@ -1,0 +1,46 @@
+let keys = int(coalesce(env_nil('KEYS'), 5))
+
+up {
+  create_list `CREATE TABLE IF NOT EXISTS list (
+      k INT8 PRIMARY KEY,
+      v STRING[]
+    )`
+}
+
+seed {
+  populate_list `INSERT INTO list (k, v)
+    SELECT s, ARRAY[]::STRING[]
+    FROM generate_series(1, $1::INT) AS s
+    ON CONFLICT (k) DO NOTHING` (keys)
+}
+
+run {
+  transaction txn {
+    let key = uniform.int(1, keys)
+
+    # The read returns the whole list, so it carries the key's entire
+    # version order rather than a single value with no history.
+    read(op: r($1, v)) `SELECT v FROM list WHERE k = $1::INT8` (local('key'))
+
+    append(type: exec, op: a($1, $2)) `UPDATE list SET v = array_append(v, $2) WHERE k = $1::INT8` (
+      local('key'),
+      uuid_v4()
+    )
+  }
+}
+
+deseed {
+  reset_list `UPDATE list SET v = ARRAY[]::STRING[]`
+}
+
+down {
+  drop_list `DROP TABLE IF EXISTS list`
+}
+
+expect {
+  # Not an error rate: this workload contends on purpose, so most of a healthy
+  # serializable run is aborts, and the verdict on it is `edg check` over the
+  # history rather than anything counted here. All this asserts is that the
+  # run got off the ground.
+  made_progress `SELECT COUNT(*) AS n FROM list WHERE array_length(v, 1) > 0` n > 0
+}

@@ -109,21 +109,25 @@ down {
 
 expect {
   check_1 `SELECT COUNT(DISTINCT check_type) AS cnt FROM compliance_log` cnt == 3
+
   check_2 `SELECT COUNT(*) AS cnt
 FROM compliance_log cl
 JOIN customer c ON c.id = cl.customer_id
 WHERE (cl.check_type = 'gdpr'     AND c.market != 'uk')
    OR (cl.check_type = 'ccpa'     AND c.market != 'us')
    OR (cl.check_type = 'standard' AND c.market != 'eu')` cnt == 0
+
   check_3 `SELECT COUNT(*) AS cnt
 FROM order_log
 WHERE (market = 'uk' AND currency != 'GBP')
    OR (market = 'us' AND currency != 'USD')
    OR (market = 'eu' AND currency != 'EUR')` cnt == 0
+
   check_4 `SELECT COUNT(*) AS cnt
 FROM order_log
 WHERE (currency = 'GBP' AND abs(tax - subtotal * 0.20) > 0.01)
    OR (currency = 'USD' AND abs(tax - subtotal * 0.10) > 0.01)
    OR (currency = 'EUR' AND abs(tax - subtotal * 0.23) > 0.01)` cnt == 0
+
   check_5 `SELECT COUNT(DISTINCT market) AS cnt FROM order_log` cnt == 3
 }

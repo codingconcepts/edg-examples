@@ -233,10 +233,7 @@ run {
     )
     UPDATE flight SET f_seats_left = f_seats_left + 1
     FROM del
-    WHERE flight.f_id = del.r_f_id` (
-    uniform.ref('fetch_reservations').r_id,
-    uniform.ref('fetch_reservations').r_f_id
-  )
+    WHERE flight.f_id = del.r_f_id` (uniform.ref('fetch_reservations').r_id)
 }
 
 deseed {

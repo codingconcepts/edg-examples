@@ -175,10 +175,16 @@ down {
 
 expect {
   error_rate < 25
+
   lost_update `SELECT SUM(value) AS counter_total FROM edg.counter` counter_total >= increment_counter.success_count
+
   phantom_row `SELECT COUNT(*) AS n FROM edg.account` n == accounts
+
   dirty_write `SELECT SUM(balance) AS total, COUNT(*) AS num_accounts FROM edg.account` total == accounts * initial_balance
+
   write_skew `SELECT SUM(version) AS total_versions FROM edg.cas` total_versions <= cas_update.success_count
+
   dirty_read `SELECT COUNT(*) AS n FROM edg.blind_write` n == accounts
+
   read_skew `SELECT COUNT(*) AS on_duty FROM edg.oncall WHERE on_duty = true ALLOW FILTERING` on_duty >= 1
 }

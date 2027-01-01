@@ -1,0 +1,95 @@
+let page = 500
+
+# Cross-database ETL: read a page from one database, reshape it, write
+# it to another, and keep a watermark on the sink so a restart carries
+# on where the last run stopped.
+#
+# Both targets here are CockroachDB databases. Swap either url and
+# driver for MySQL or Oracle and nothing else changes: the dialect
+# travels with the connection, so `?` on one side and `$1` on the other
+# work in the same file.
+target src(url: env('SRC_URL'))
+target dst(url: env('DST_URL'))
+
+# A pipeline's up runs once rather than once per target, so every
+# statement names the side it builds.
+up {
+  create_src(target: src) `CREATE TABLE IF NOT EXISTS etl_users (
+      id UUID PRIMARY KEY,
+      full_name STRING NOT NULL,
+      is_active INT NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL
+    )`
+
+  create_dst(target: dst) `CREATE TABLE IF NOT EXISTS etl_users (
+      id UUID PRIMARY KEY,
+      first_name STRING NOT NULL,
+      active BOOL NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL
+    )`
+
+  create_watermark(target: dst) `CREATE TABLE IF NOT EXISTS etl_watermark (
+      stream STRING PRIMARY KEY,
+      pos TIMESTAMPTZ NOT NULL
+    )`
+
+  start_watermark(target: dst) `UPSERT INTO etl_watermark (stream, pos)
+    VALUES ('users', '1970-01-01T00:00:00Z')`
+}
+
+# timestamp_step walks a day in 5s increments, so every source row has
+# its own updated_at. A keyset on a column with ties would skip the
+# rest of a tied value whenever a page boundary landed inside it.
+seed {
+  populate(target: src, type: exec_batch, count: timestamp_steps('2026-01-01T00:00:00Z', '2026-01-02T00:00:00Z', '5s'), size: 1000)
+    `INSERT INTO etl_users (id, full_name, is_active, updated_at) __values__` (
+      uuid_v4(),
+      gen('firstname') + ' ' + gen('lastname'),
+      uniform.int(0, 1),
+      timestamp_step()
+    )
+}
+
+queries {
+  replicate {
+    pos(target: dst, type: query)
+      `SELECT pos FROM etl_watermark WHERE stream = $1` ('users')
+
+    extract(target: src, type: query)
+      `SELECT id, full_name, is_active, updated_at FROM etl_users
+       WHERE updated_at > $1 ORDER BY updated_at, id LIMIT $2` (
+        ref_same('pos').pos,
+        page
+      )
+
+    # count('extract') sizes the batch from the page just read, so one iteration drains a page.
+    # A page of nothing is a no-op, where the run lands once the source is caught up.
+    # A quoted argument to ref_each would be SQL, so the dataset goes in bare.
+    load(target: dst, type: exec_batch, count: count('extract'), size: count('extract'))
+      `UPSERT INTO etl_users (id, first_name, active, updated_at) __values__` (
+        id: ref_each(extract).id,
+        first_name: split(string(ref_each(extract).full_name), ' ')[0],
+        active: ref_each(extract).is_active == 1,
+        updated_at: ref_each(extract).updated_at
+      )
+
+    # max() over a timestamp orders times rather than reducing to a number.
+    # An empty page holds the watermark where it was.
+    advance(target: dst, type: exec)
+      `UPSERT INTO etl_watermark (stream, pos) VALUES ('users', $1)` (
+        cond(count('extract') > 0, max('extract', 'updated_at'), ref_same('pos').pos)
+      )
+  }
+}
+
+# An empty page means the source is drained, which ends the lane.
+run {
+  etl(query: replicate, until: count('extract') == 0)
+}
+
+# Verification is free: `edg sync verify` diffs the two sides when the
+# run finishes. The gate here only checks the sink is moving.
+expect {
+  rows_replicated etl.load.success_count > 0
+  no_load_errors  etl.load.error_count == 0
+}

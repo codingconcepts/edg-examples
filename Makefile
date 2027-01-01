@@ -53,4 +53,7 @@ lint_docs:
 	vale pkg cmd docs/content README.md
 
 teardown:
+	- k3d cluster delete local
 	- docker ps -aq | xargs docker rm -f
+	- rm examples/jepsen/*.ndjson
+	- rm -rf infra/kubernetes/crdb

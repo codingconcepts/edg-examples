@@ -92,7 +92,7 @@ down {
 # A grouped query is reported as group.query, and an expectation
 # addresses it by the same name.
 expect {
-  oltp_is_fast shoppers.check_balance.p99 < 100
-  reports_finish analysts.daily_totals.p99 < 5000
+  oltp_is_fast    shoppers.check_balance.p99 < 100
+  reports_finish  analysts.daily_totals.p99 < 5000
   reaper_keeps_up reaper.credit_account.success_count > 10
 }

@@ -51,20 +51,20 @@ Tree query
 
 ```sql
 WITH RECURSIVE tree AS (
-  SELECT id, name, manager_id, 0 AS depth,
+  SELECT id, name, role, manager_id, 0 AS depth,
          name::STRING AS path
   FROM employees
   WHERE manager_id IS NULL
 
   UNION ALL
 
-  SELECT e.id, e.name, e.manager_id, t.depth + 1,
+  SELECT e.id, e.name, e.role, e.manager_id, t.depth + 1,
          t.path || '/' || e.name
   FROM employees e
   JOIN tree t ON e.manager_id = t.id
 )
 SELECT
-  repeat('  ', depth) || name AS org_chart
+  repeat('  ', depth) || '(' || role || ') ' || name AS org_chart
 FROM tree
 ORDER BY path
 LIMIT 30;

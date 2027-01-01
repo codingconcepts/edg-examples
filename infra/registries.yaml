@@ -1,0 +1,12 @@
+mirrors:
+  "docker.io":
+    endpoint:
+      - http://k3d-mirror:5000
+  "ghcr.io":
+    endpoint:
+      - http://k3d-mirror:5000
+  # The Chaos Mesh chart serves its own images from here rather than ghcr.io
+  # from 2.8 onwards, so the nemesis example needs it mirrored too.
+  "cr.chaos-mesh.dev":
+    endpoint:
+      - http://k3d-mirror:5000

@@ -1,0 +1,48 @@
+include 'bank.edg'
+
+stages {
+  warm(workers: 8, duration: 30s, qps: 100)
+  chaos(workers: 8, duration: 8m, qps: 100)
+  recover(workers: 8, duration: 60s, qps: 100)
+}
+
+# The same bump through Helm rather than kubectl: `helm upgrade --reuse-values
+# --wait` re-renders the whole chart over the installed release, so anything
+# the chart changed between versions moves with the image.
+#
+# Pick one of this file and crdb_upgrade.edg per cluster. `kubectl set image`
+# leaves Helm's record of the release disagreeing with the cluster, and the
+# next `helm upgrade --reuse-values` puts the old image back.
+#
+# This is the only path that works against the v2 operator, which manages
+# CrdbNode objects rather than a StatefulSet for crdb_upgrade.edg to re-image.
+#
+# The operator moves one node at a time, waiting rollingRestartDelay between
+# them and giving each terminationGracePeriodSeconds to drain. `timeout` has
+# to cover nodes * (drain + delay + startup) or the fault fails on a rollout
+# that was going to finish. See the grace periods table in the README.
+nemesis(namespace: 'crdb', selector: 'app.kubernetes.io/name=cockroachdb') {
+  upgrade(
+    release: 'cockroachdb',
+    chart:   'cockroachdb-v2/cockroachdb-chart',
+    version: '26.3.1',
+    set:     'cockroachdb.crdbCluster.image.name=cockroachdb/cockroach:v26.3.1',
+    start:   10s,
+    timeout: 10m
+  )
+
+  # `version` is optional and defaults to the chart's latest, which makes two
+  # runs of this file different tests. Leave it pinned.
+  #
+  # Values move the same way the chart does: `set` takes them comma separated.
+  #
+  # CockroachDB doesn't downgrade, so install at an older patch than the tag
+  # above or the bump is a no-op. The README installs v26.3.0.
+  wait(query: upgraded('v26.3.1'), start: 15s, interval: 5s, timeout: 5m) stale == 0
+
+  wait(query: underreplicated, start: 15s, interval: 5s, timeout: 5m) underreplicated == 0
+
+  kill(start: 15s, nodes: 1)
+
+  wait(query: underreplicated, start: 15s, interval: 5s, timeout: 5m) underreplicated == 0
+}

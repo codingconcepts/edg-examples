@@ -1,0 +1,45 @@
+up {
+  create_customer `CREATE TABLE ``customer`` (
+      ``id`` char(36) NOT NULL DEFAULT (uuid()),
+      ``email`` varchar(255) NOT NULL,
+      PRIMARY KEY (``id``)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci`
+
+  create_account `CREATE TABLE ``account`` (
+      ``id`` char(36) NOT NULL DEFAULT (uuid()),
+      ``balance`` double NOT NULL,
+      ``customer_id`` char(36) NOT NULL,
+      PRIMARY KEY (``id``),
+      KEY ``customer_id`` (``customer_id``),
+      CONSTRAINT ``account_ibfk_1`` FOREIGN KEY (``customer_id``) REFERENCES ``customer`` (``id``)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci`
+}
+
+weights {
+  select_account   = 50
+  update_account   = 45
+  update_account_2 = 5
+}
+
+run {
+  select_account(type: query) `SELECT ``balance`` FROM ACCOUNT WHERE ``id`` = $1` (todo())
+
+  update_account(type: exec) `UPDATE ACCOUNT ``a`` JOIN ( SELECT $1 AS ``from_id`` , $2 AS ``to_id`` , CAST ( $3 AS FLOAT8 ) AS ``amount`` ) ``p`` ON $4 = $5 SET ``a`` . ``balance`` = CASE WHEN ``a`` . ``id`` = ``p`` . ``to_id`` THEN ``a`` . ``balance`` + ``p`` . ``amount`` WHEN ``a`` . ``id`` = ``p`` . ``from_id`` THEN ``a`` . ``balance`` - ``p`` . ``amount`` END WHERE ``a`` . ``id`` = ``p`` . ``from_id`` OR ``a`` . ``id`` = ``p`` . ``to_id``` (
+    todo(),
+    todo(),
+    todo(),
+    todo(),
+    todo()
+  )
+
+  update_account_2(type: exec, wait: 2ms) `UPDATE ACCOUNT SET ``balance`` = ``balance`` + $1 WHERE ``id`` = $2` (
+    todo(),
+    todo()
+  )
+}
+
+down {
+  drop_account(type: exec) `DROP TABLE IF EXISTS account`
+
+  drop_customer(type: exec) `DROP TABLE IF EXISTS customer`
+}

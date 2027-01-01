@@ -1,0 +1,62 @@
+let keys = int(coalesce(env_nil('KEYS'), 5))
+
+up {
+  create_register `CREATE TABLE IF NOT EXISTS register (
+      k INT8 PRIMARY KEY,
+      v STRING
+    )`
+}
+
+seed {
+  populate_register `INSERT INTO register (k, v)
+    SELECT s, NULL
+    FROM generate_series(1, $1::INT) AS s
+    ON CONFLICT (k) DO NOTHING` (keys)
+}
+
+queries {
+  final_read {
+    # A gate, not a drain: the count has to stay at zero for a full minute on every node. A
+    # cluster coming out of a partition reports healthy before it is.
+    converged(
+      until:         underreplicated == 0,
+      until_for:     1m,
+      until_timeout: 10m,
+      wait:          5s
+    ) `SELECT count(*) AS underreplicated
+       FROM [SHOW RANGES FROM DATABASE defaultdb]
+       WHERE array_length(replicas, 1) < 3`
+
+    read_all `SELECT k, v FROM register ORDER BY k`
+  }
+}
+
+stages {
+  chaos(duration: 5m, workers: 16, after: final_read)
+}
+
+run {
+  transaction txn {
+    let key = uniform.int(1, keys)
+
+    read(op: r($1, v)) `SELECT v FROM register WHERE k = $1::INT8` (local('key'))
+
+    write(op: w($1, $2)) `UPSERT INTO register (k, v) VALUES ($1::INT8, $2)` (
+      local('key'),
+      uuid_v4()
+    )
+  }
+}
+
+deseed {
+  reset_register `UPDATE register SET v = NULL`
+}
+
+down {
+  drop_register `DROP TABLE IF EXISTS register`
+}
+
+nemesis {
+  partition(namespace: 'crdb', selector: 'app.kubernetes.io/name=cockroachdb', start: 30s, duration: 30s)
+  kill(namespace: 'crdb', selector: 'app.kubernetes.io/name=cockroachdb', start: 2m, nodes: 1)
+}

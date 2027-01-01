@@ -1,0 +1,50 @@
+cockroachdb:
+  tls:
+    enabled: false
+    selfSigner:
+      enabled: false
+  crdbCluster:
+    service:
+      public:
+        type: LoadBalancer
+    localityMappings:
+      - nodeLabel: "topology.kubernetes.io/region"
+        localityLabel: "region"
+      - nodeLabel: "topology.kubernetes.io/zone"
+        localityLabel: "zone"
+    regions:
+      - code: local
+        nodes: 3
+        cloudProvider: k3d
+        namespace: cockroach-ns
+    # The pause between node restarts in a rolling update, the operator's
+    # equivalent of a StatefulSet's minReadySeconds. The operator moves one
+    # CrdbNode at a time either way, and ships a PodDisruptionBudget with
+    # minAvailable set one below the node count to keep it that way; this is
+    # how long it holds off starting the next one.
+    rollingRestartDelay: 30s
+    dataStore:
+      volumeClaimTemplate:
+        spec:
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 2Gi
+    podTemplate:
+      spec:
+        # How long a node gets to drain before the kubelet kills it. Has to
+        # cover server.shutdown.initial_wait plus
+        # server.shutdown.connections.timeout, which the READMEs set to 15s
+        # and 25s. The operator defaults this to 2700s, so a drain that wedges
+        # stalls a rolling upgrade for 45 minutes rather than failing.
+        terminationGracePeriodSeconds: 60
+        containers:
+          - name: cockroachdb
+            resources:
+              requests:
+                cpu: "1"
+                memory: 1Gi
+              limits:
+                cpu: "1.5"
+                memory: 1.4Gi

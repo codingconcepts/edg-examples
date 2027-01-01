@@ -93,6 +93,7 @@ edg all \
 |---|---|
 | [Anomalies](examples/anomalies/) | Read/write anomaly patterns for isolation level testing |
 | [Index Comparison](examples/index_comparison/) | Indexed vs unindexed lookup comparison with expectations |
+| [Jepsen](examples/jepsen/) | Record every operation in the shape a consistency checker reads, with `op:`, `--history-format elle` and an `until_for` recovery gate before the final read |
 | [KV](examples/kv/) | Single-table key/value point reads and upserts |
 | [Populate](examples/populate/) | Billion-row data population benchmark |
 | [TPC-C](examples/tpcc/) | Full TPC-C benchmark with all 5 transaction profiles |
@@ -131,6 +132,8 @@ edg all \
 | Example | Description |
 |---|---|
 | [Cassandra](examples/cassandra/) | Cassandra with keyspaces, tables, and batch inserts |
+| [ETL](examples/etl/) | Page-at-a-time replication between two databases, with a transform and a watermark |
+| [HTTP APIs](examples/http_api/) | A JSON API as a target, and a run that seeds a database then drives the service in front of it |
 | [libSQL / Turso](examples/libsql/) | libSQL over HTTP: SQLite SQL against a remote server |
 | [MongoDB](examples/mongodb/) | MongoDB with BSON/JSON command syntax |
 | [Nested Targets](examples/nested_targets/) | Groups of workloads driven against several databases from one manifest |

@@ -204,7 +204,7 @@ run {
     nurand(1023, 1, customers / districts)
   )
 
-  delivery(type: exec, wait: 20ms) `{"findAndModify": "new_order", "query": {"no_w_id": $1}, "sort": {"no_d_id": 1, "no_o_id": 1}, "remove": true}` (
+  delivery(type: exec, wait: 20ms) `{"findAndModify": "new_order", "query": {"no_w_id": $1, "no_d_id": $2}, "sort": {"no_o_id": 1}, "remove": true}` (
     ref_perm('fetch_warehouses').w_id,
     gen('number:1,10')
   )

@@ -183,7 +183,7 @@ run {
 
   get_new_destination(type: query) `SELECT numberx FROM edg.call_forwarding
     WHERE s_id = $1 AND sf_type = $2
-      AND start_time <= $3
+      AND start_time <= $3 AND end_time > $4
     ALLOW FILTERING` (
     uniform.ref('fetch_subscribers').s_id,
     gen('number:1,4'),

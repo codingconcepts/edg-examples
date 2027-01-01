@@ -68,7 +68,9 @@ WARN p99 degraded baseline=2ms current=4ms change=100.0%
 INFO breakpoint reached reason="p99 120ms exceeds --stop-p99 100ms" workers=47
 ```
 
-The final worker count tells you how many concurrent workers your database handled before latency became unacceptable.
+The final worker count is how many concurrent workers your database handled before latency became unacceptable.
+
+If one worker at a time takes too long to reach the limit, add `--ramp-step 10` to start at ten workers and add ten each interval. The answer is then accurate to within ten workers, so re-run with `--ramp-step 1` around that level to narrow it.
 
 ### Teardown
 

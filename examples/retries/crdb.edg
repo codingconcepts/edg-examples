@@ -81,6 +81,6 @@ run {
 expect {
   # A workload only keeping up by retrying hard passes every other
   # check, so gate on the retry rate as well as the error rate.
-  low_errors error_rate < 1
+  low_errors  error_rate < 1
   low_retries retry_rate < 25
 }

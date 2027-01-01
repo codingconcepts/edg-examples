@@ -1,0 +1,46 @@
+let keys = int(coalesce(env_nil('KEYS'), 5))
+
+up {
+  create_register `CREATE TABLE IF NOT EXISTS register (
+      k INT8 PRIMARY KEY,
+      v STRING
+    )`
+}
+
+seed {
+  populate_register `INSERT INTO register (k, v)
+    SELECT s, NULL
+    FROM generate_series(1, $1::INT) AS s
+    ON CONFLICT (k) DO NOTHING` (keys)
+}
+
+run {
+  transaction txn {
+    # One key for both statements: a read followed by a write of the same
+    # key is what tells a checker which version came first.
+    let key = uniform.int(1, keys)
+
+    read(op: r($1, v)) `SELECT v FROM register WHERE k = $1::INT8` (local('key'))
+
+    write(op: w($1, $2)) `UPSERT INTO register (k, v) VALUES ($1::INT8, $2)` (
+      local('key'),
+      uuid_v4()
+    )
+  }
+}
+
+deseed {
+  reset_register `UPDATE register SET v = NULL`
+}
+
+down {
+  drop_register `DROP TABLE IF EXISTS register`
+}
+
+expect {
+  # Not an error rate: this workload contends on purpose, so most of a healthy
+  # serializable run is aborts, and the verdict on it is `edg check` over the
+  # history rather than anything counted here. All this asserts is that the
+  # run got off the ground.
+  made_progress `SELECT COUNT(*) AS n FROM register WHERE v IS NOT NULL` n > 0
+}

@@ -375,8 +375,9 @@ run {
   )
 
   order_status(type: query, wait: 2s) `SELECT * FROM edg.oorder
-    WHERE o_w_id = $1 AND o_d_id = $2
-    LIMIT 1` (
+    WHERE o_w_id = $1 AND o_d_id = $2 AND o_c_id = $3
+    LIMIT 1
+    ALLOW FILTERING` (
     ref_perm('fetch_warehouses').w_id,
     gen('number:1,10'),
     nurand(1023, 1, customers / districts)

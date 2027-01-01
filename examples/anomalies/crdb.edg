@@ -109,10 +109,15 @@ down {
 
 expect {
   error_rate < 5
+
   check_2 `SELECT COUNT(*) AS cnt FROM counter` cnt == counters
+
   check_3 `SELECT SUM(value)::INT AS total FROM counter` total > 0
+
   check_4 `SELECT COUNT(*) AS cnt FROM account` cnt == accounts
+
   check_5 `SELECT COUNT(*) AS cnt FROM account WHERE balance < 0` cnt == 0
+
   check_6 `SELECT COUNT(*) AS uncovered
 FROM (
   SELECT shift_date

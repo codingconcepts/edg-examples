@@ -1,0 +1,11 @@
+target crdb(
+  url:    env('CRDB_URL'),
+  driver: 'pgx',
+  config: 'crdb.edg'
+)
+
+target postgres(
+  url:    env('PG_URL'),
+  driver: 'pgx',
+  config: 'postgres.edg'
+)

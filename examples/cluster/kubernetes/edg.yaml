@@ -1,0 +1,95 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: edg-ns
+---
+# The coordinator owns the schema: it runs the migration on startup, so it has
+# to reach a database that already exists. Until `CREATE DATABASE edg_cluster`
+# has run, this pod crash-loops, and so do the agents behind it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edg-coordinator
+  namespace: edg-ns
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: edg-coordinator
+  template:
+    metadata:
+      labels:
+        app: edg-coordinator
+    spec:
+      containers:
+        - name: edg
+          image: codingconcepts/edg:v6.13.0
+          args:
+            - cluster
+            - coordinator
+            - --crdb-url
+            - postgres://root@cockroachdb-public.cockroach-ns:26257/edg_cluster?sslmode=disable
+            - --port
+            - "3001"
+          ports:
+            - name: http
+              containerPort: 3001
+---
+# LoadBalancer so k3d maps it to localhost:3001 and `edg cluster submit` works
+# from the host with its default --coordinator-url.
+apiVersion: v1
+kind: Service
+metadata:
+  name: edg-coordinator
+  namespace: edg-ns
+spec:
+  type: LoadBalancer
+  selector:
+    app: edg-coordinator
+  ports:
+    - name: http
+      port: 3001
+      targetPort: http
+---
+# Scale this to add load generators: `kubectl -n edg-ns scale deployment/edg-agent --replicas=5`.
+# Every replica reports the same --region, so --regions on submit selects the
+# whole set. Copy this Deployment with a different name and region to model
+# more than one.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edg-agent
+  namespace: edg-ns
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: edg-agent
+  template:
+    metadata:
+      labels:
+        app: edg-agent
+    spec:
+      # Spread agents over the k3d nodes so added replicas contend for
+      # different CPUs rather than stacking on one.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: edg-agent
+      containers:
+        - name: edg
+          image: codingconcepts/edg:v6.13.0
+          args:
+            - cluster
+            - agent
+            - --crdb-url
+            - postgres://root@cockroachdb-public.cockroach-ns:26257/edg_cluster?sslmode=disable
+            - --region
+            - local
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi

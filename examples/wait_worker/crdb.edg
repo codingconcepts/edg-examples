@@ -2,7 +2,7 @@ let customers  = 100000
 let batch_size = 5000
 
 workers {
-  add_email_index(delay: 10s, request_timeout: 10m, type: exec, ignore: true) `CREATE INDEX idx_customer_email ON customer (email)`
+  add_email_index(delay: 10s, request_timeout: 10m, type: exec, ignore: chart) `CREATE INDEX idx_customer_email ON customer (email)`
 }
 
 up {

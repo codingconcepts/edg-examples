@@ -8,8 +8,8 @@ Demonstrates the aggregation functions by computing summary statistics over an i
 |---|---|---|---|
 | `sum` | `sum(name, field)` | `float64` | Sum of a numeric field across all rows |
 | `avg` | `avg(name, field)` | `float64` | Average of a numeric field across all rows |
-| `min` | `min(name, field)` | `float64` | Minimum value of a numeric field |
-| `max` | `max(name, field)` | `float64` | Maximum value of a numeric field |
+| `min` | `min(name, field)` | `float64` or the field's type | Smallest value of a field, numeric or ordered by time or text |
+| `max` | `max(name, field)` | `float64` or the field's type | Largest value of a field, numeric or ordered by time or text |
 | `median` | `median(name, field)` | `float64` | Median (50th percentile) of a numeric field |
 | `percentile` | `percentile(name, field, p)` | `float64` | Pth percentile of a numeric field, linear interpolation, `p` in [0, 100] |
 | `stddev` | `stddev(name, field)` | `float64` | Population standard deviation of a numeric field |

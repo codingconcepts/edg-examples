@@ -152,10 +152,16 @@ down {
 
 expect {
   error_rate < 25
+
   lost_update `SELECT COALESCE(SUM(value), 0)::INT8 AS counter_total FROM counter` counter_total >= increment_counter.success_count
+
   phantom_row `SELECT COUNT(*) AS n FROM account` n == accounts
+
   dirty_write `SELECT COALESCE(SUM(balance), 0)::INT8 AS total FROM account` total == accounts * initial_balance
+
   write_skew `SELECT COALESCE(SUM(version), 0)::INT8 AS total_versions FROM cas` total_versions <= cas_update.success_count
+
   dirty_read `SELECT COUNT(*) AS n FROM blind_write` n == accounts
+
   read_skew `SELECT COUNT(*) AS on_duty FROM oncall WHERE on_duty = true` on_duty >= 1
 }
